@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Page } from '@/components/PageLayout';
 import { MediaGrid } from '@/components/MediaGrid';
-import { MediaItem, urlToBase64 } from '@/utils/mediaUtils';
+import { MediaItem, uploadToIPFS, getIPFSDisplayUrl } from '@/utils/mediaUtils';
 import { BottomBar, Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
 import { Camera, Plus, ArrowRight, NavArrowLeft, Play, Trash, MediaImagePlus, PlaySolid, NavArrowRight } from 'iconoir-react';
 import { useRouter } from 'next/navigation';
@@ -16,6 +16,7 @@ export default function CreateListing() {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
+  const [uploadsInProgress, setUploadsInProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const startCamera = useCallback(async () => {
@@ -61,21 +62,40 @@ export default function CreateListing() {
       if (ctx) {
         ctx.drawImage(video, 0, 0);
 
-        // Convert to data URL first for testing
+        // Create data URL for immediate display
         const dataURL = canvas.toDataURL('image/jpeg', 0.9);
-        console.log('Data URL created:', dataURL.substring(0, 50) + '...');
+        const itemId = `photo_${Date.now()}_${Math.random()}`;
 
         const newItem: MediaItem = {
-          id: `photo_${Date.now()}_${Math.random()}`,
+          id: itemId,
           type: 'photo',
           url: dataURL
         };
-        console.log('Adding new item:', newItem);
-        setMediaItems(prev => {
-          const updated = [...prev, newItem];
-          console.log('Updated media items:', updated);
-          return updated;
-        });
+
+        // Add item immediately for display
+        setMediaItems(prev => [...prev, newItem]);
+
+        // Upload to IPFS in background
+        canvas.toBlob(async (blob) => {
+          if (blob) {
+            setUploadsInProgress(prev => prev + 1);
+            try {
+              const file = new File([blob], `photo_${Date.now()}.jpg`, { type: 'image/jpeg' });
+              const { cid, ipfsUrl } = await uploadToIPFS(file);
+
+              // Update the item with IPFS data
+              setMediaItems(prev => prev.map(item =>
+                item.id === itemId
+                  ? { ...item, url: getIPFSDisplayUrl(cid), ipfsUrl, cid }
+                  : item
+              ));
+            } catch (error) {
+              console.error('Failed to upload photo to IPFS:', error);
+            } finally {
+              setUploadsInProgress(prev => prev - 1);
+            }
+          }
+        }, 'image/jpeg', 0.9);
       }
     }
   }, [isRecording]);
@@ -98,46 +118,58 @@ export default function CreateListing() {
         console.log('Video recording stopped, creating blob');
         const blob = new Blob(chunks, { type: 'video/webm' });
 
-        try {
-          // Convert blob to base64 for persistence
-          const base64URL = await urlToBase64(URL.createObjectURL(blob));
-          console.log('Video converted to base64');
+        // Create thumbnail from current video frame
+        let thumbnailURL = null;
+        if (videoRef.current && canvasRef.current) {
+          const canvas = canvasRef.current;
+          const video = videoRef.current;
 
-          // Create thumbnail from current video frame
-          let thumbnailURL = null;
-          if (videoRef.current && canvasRef.current) {
-            const canvas = canvasRef.current;
-            const video = videoRef.current;
-
-            try {
-              canvas.width = video.videoWidth;
-              canvas.height = video.videoHeight;
-              const ctx = canvas.getContext('2d');
-              if (ctx) {
-                ctx.drawImage(video, 0, 0);
-                thumbnailURL = canvas.toDataURL('image/jpeg', 0.7);
-                console.log('Thumbnail created successfully');
-              }
-            } catch (error) {
-              console.log('Thumbnail creation failed:', error);
+          try {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(video, 0, 0);
+              thumbnailURL = canvas.toDataURL('image/jpeg', 0.7);
+              console.log('Thumbnail created successfully');
             }
+          } catch (error) {
+            console.log('Thumbnail creation failed:', error);
           }
+        }
 
-          const newItem: MediaItem = {
-            id: `video_${Date.now()}_${Math.random()}`,
-            type: 'video',
-            url: base64URL,
-            thumbnail: thumbnailURL
-          };
+        const itemId = `video_${Date.now()}_${Math.random()}`;
+        const tempURL = URL.createObjectURL(blob);
 
-          console.log('Adding video item:', newItem);
-          setMediaItems(prev => {
-            const updated = [...prev, newItem];
-            console.log('Updated media items after video:', updated);
-            return updated;
-          });
+        const newItem: MediaItem = {
+          id: itemId,
+          type: 'video',
+          url: tempURL,
+          thumbnail: thumbnailURL ?? undefined
+        };
+
+        // Add item immediately for display
+        setMediaItems(prev => [...prev, newItem]);
+
+        // Upload to IPFS in background
+        setUploadsInProgress(prev => prev + 1);
+        try {
+          const file = new File([blob], `video_${Date.now()}.webm`, { type: 'video/webm' });
+          const { cid, ipfsUrl } = await uploadToIPFS(file);
+
+          // Update the item with IPFS data
+          setMediaItems(prev => prev.map(item =>
+            item.id === itemId
+              ? { ...item, url: getIPFSDisplayUrl(cid), ipfsUrl, cid }
+              : item
+          ));
+
+          // Clean up temp URL
+          URL.revokeObjectURL(tempURL);
         } catch (error) {
-          console.error('Failed to process video:', error);
+          console.error('Failed to upload video to IPFS:', error);
+        } finally {
+          setUploadsInProgress(prev => prev - 1);
         }
       };
 
@@ -196,16 +228,36 @@ export default function CreateListing() {
     const files = event.target.files;
     if (files) {
       for (const file of Array.from(files)) {
+        const itemId = `${Date.now()}_${Math.random()}`;
+        const tempURL = URL.createObjectURL(file);
+
+        const newItem: MediaItem = {
+          id: itemId,
+          type: file.type.startsWith('image/') ? 'photo' : 'video',
+          url: tempURL
+        };
+
+        // Add item immediately for display
+        setMediaItems(prev => [...prev, newItem]);
+
+        // Upload to IPFS in background
+        setUploadsInProgress(prev => prev + 1);
         try {
-          const base64URL = await urlToBase64(URL.createObjectURL(file));
-          const newItem: MediaItem = {
-            id: Date.now().toString() + Math.random(),
-            type: file.type.startsWith('image/') ? 'photo' : 'video',
-            url: base64URL
-          };
-          setMediaItems(prev => [...prev, newItem]);
+          const { cid, ipfsUrl } = await uploadToIPFS(file);
+
+          // Update the item with IPFS data
+          setMediaItems(prev => prev.map(item =>
+            item.id === itemId
+              ? { ...item, url: getIPFSDisplayUrl(cid), ipfsUrl, cid }
+              : item
+          ));
+
+          // Clean up temp URL
+          URL.revokeObjectURL(tempURL);
         } catch (error) {
-          console.error('Failed to process uploaded file:', error);
+          console.error('Failed to upload file to IPFS:', error);
+        } finally {
+          setUploadsInProgress(prev => prev - 1);
         }
       }
     }
@@ -216,8 +268,14 @@ export default function CreateListing() {
   };
 
   const handleNext = () => {
-    // Save media items to localStorage for the next page
-    localStorage.setItem('listingMedia', JSON.stringify(mediaItems));
+    // Filter to only include items with IPFS URIs
+    const ipfsMediaItems = mediaItems.filter(item => item.ipfsUrl).map(item => ({
+      ...item,
+      url: item.ipfsUrl! // Use IPFS URI for storage
+    }));
+
+    // Save IPFS media items to localStorage for the next page
+    localStorage.setItem('listingMedia', JSON.stringify(ipfsMediaItems));
     // Navigate to the next step of listing creation
     router.push('/listings/create/details');
   };
@@ -264,7 +322,7 @@ export default function CreateListing() {
           {isRecording && (
             <div className="absolute top-4 left-4 flex items-center space-x-2">
               <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-              <Typography variant="body2" className="text-white font-medium">
+              <Typography variant="body" className="text-white font-medium">
                 Recording...
               </Typography>
             </div>
@@ -368,12 +426,13 @@ export default function CreateListing() {
             <Button
               variant="primary"
               onClick={handleNext}
-              disabled={mediaItems.length === 0}
+              disabled={mediaItems.length === 0 || uploadsInProgress > 0}
               fullWidth
             // className="flex items-center gap-2 px-6 flex-1"
             >
-              <span>Next</span>
-              <NavArrowRight />
+              <span>{uploadsInProgress > 0 ? 'Uploading...' : 'Next'}</span>
+              {uploadsInProgress === 0 && <NavArrowRight />
+              }
             </Button>
           </div>
         </BottomBar>

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Page } from '@/components/PageLayout';
 import { MediaSlider } from '@/components/MediaSlider';
-import { MediaItem } from '@/utils/mediaUtils';
+import { MediaItem, convertIPFSUrisToDisplayUrls } from '@/utils/mediaUtils';
 import {
   BottomBar,
   Button,
@@ -30,7 +30,9 @@ export default function CreateListingDetails() {
     // Get media items from localStorage or your state management solution
     const savedMedia = localStorage.getItem('listingMedia');
     if (savedMedia) {
-      setMediaItems(JSON.parse(savedMedia));
+      const parsedMedia = JSON.parse(savedMedia);
+      // Convert IPFS URIs to display URLs
+      setMediaItems(convertIPFSUrisToDisplayUrls(parsedMedia));
     }
   }, []);
 

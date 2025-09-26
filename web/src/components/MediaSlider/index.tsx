@@ -54,48 +54,51 @@ export function MediaSlider({ mediaItems, className = '', showArrows = false }: 
                 />
               </a>
             ) : (
-              <div className="relative w-full aspect-square bg-gray-900">
-                {!failedVideos.has(item.id) ? (
-                  <video
-                    src={item.url}
-                    controls
-                    playsInline
-                    muted
-                    preload="metadata"
-                    className="w-full h-full object-cover"
-                    poster={item.thumbnail || undefined}
-                    onError={(e) => handleVideoError(item.id, e)}
-                    onLoadedData={() => handleVideoLoad(item.id)}
-                    onLoadStart={() => console.log('Video load started for:', item.id)}
-                    onCanPlay={() => console.log('Video can play for:', item.id)}
-                  >
-                    Your browser does not support the video tag.
-                  </video>
-                ) : (
-                  // Fallback when video fails
-                  <div className="w-full h-full bg-gray-800 flex items-center justify-center relative">
-                    {item.thumbnail ? (
-                      <>
-                        <img 
-                          src={item.thumbnail} 
-                          alt={`Video ${index + 1} thumbnail`}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="bg-black bg-opacity-50 rounded-full p-4">
-                            <PlaySolid className="w-8 h-8 text-white" />
+              <a href={item.url} data-glightbox="type: video">
+                <div className="relative w-full aspect-square bg-gray-900 cursor-pointer">
+                  {!failedVideos.has(item.id) ? (
+                    <video
+                      src={item.url}
+                      autoPlay
+                      loop
+                      playsInline
+                      muted
+                      preload="metadata"
+                      className="w-full h-full object-cover"
+                      poster={item.thumbnail || undefined}
+                      onError={(e) => handleVideoError(item.id, e)}
+                      onLoadedData={() => handleVideoLoad(item.id)}
+                      onLoadStart={() => console.log('Video load started for:', item.id)}
+                      onCanPlay={() => console.log('Video can play for:', item.id)}
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                  ) : (
+                    // Fallback when video fails
+                    <div className="w-full h-full bg-gray-800 flex items-center justify-center relative">
+                      {item.thumbnail ? (
+                        <>
+                          <img 
+                            src={item.thumbnail} 
+                            alt={`Video ${index + 1} thumbnail`}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="bg-black bg-opacity-50 rounded-full p-4">
+                              <PlaySolid className="w-8 h-8 text-white" />
+                            </div>
                           </div>
+                        </>
+                      ) : (
+                        <div className="text-gray-400 text-center">
+                          <PlaySolid className="w-12 h-12 mx-auto mb-2" />
+                          <p className="text-sm">Video unavailable</p>
                         </div>
-                      </>
-                    ) : (
-                      <div className="text-gray-400 text-center">
-                        <PlaySolid className="w-12 h-12 mx-auto mb-2" />
-                        <p className="text-sm">Video unavailable</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </a>
             )}
           </SplideSlide>
         ))}
