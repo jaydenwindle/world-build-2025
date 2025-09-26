@@ -5,7 +5,7 @@ import { Page } from '@/components/PageLayout';
 import { MediaGrid } from '@/components/MediaGrid';
 import { MediaItem, urlToBase64 } from '@/utils/mediaUtils';
 import { BottomBar, Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
-import { Camera, Plus, ArrowRight, Play, Trash, MediaImagePlus, PlaySolid } from 'iconoir-react';
+import { Camera, Plus, ArrowRight, NavArrowLeft, Play, Trash, MediaImagePlus, PlaySolid, NavArrowRight } from 'iconoir-react';
 import { useRouter } from 'next/navigation';
 
 export default function CreateListing() {
@@ -97,7 +97,7 @@ export default function CreateListing() {
       mediaRecorder.onstop = async () => {
         console.log('Video recording stopped, creating blob');
         const blob = new Blob(chunks, { type: 'video/webm' });
-        
+
         try {
           // Convert blob to base64 for persistence
           const base64URL = await urlToBase64(URL.createObjectURL(blob));
@@ -222,6 +222,10 @@ export default function CreateListing() {
     router.push('/sell/create/details');
   };
 
+  const handleBack = () => {
+    router.back();
+  };
+
 
   // Initialize camera on component mount
   useState(() => {
@@ -231,6 +235,20 @@ export default function CreateListing() {
 
   return (
     <Page>
+      <Page.Header>
+        <TopBar
+          className='fixed top-0 left-0 right-0'
+          startAdornment={
+            <Button
+              onClick={handleBack}
+              size="icon"
+              variant="tertiary"
+            >
+              <NavArrowLeft className='font-medium' />
+            </Button>
+          }
+        />
+      </Page.Header>
       <Page.Main className="p-0 relative h-dvh">
         {/* Fullscreen Camera View */}
         <div className="relative w-full h-full bg-black">
@@ -289,11 +307,10 @@ export default function CreateListing() {
         <BottomBar direction='horizontal'>
           <div className='pt-4 flex flex-row gap-4 items-center justify-center'>
             <div className='items-center justify-center'>
-              <Drawer height="fit">
-                <DrawerTrigger asChild>
-                  <Button variant='tertiary' className='p-0'>
-                    {mediaItems.length > 0 ? (
-                      /* Latest thumbnail */
+              {mediaItems.length > 0 ? (
+                <Drawer height="fit">
+                  <DrawerTrigger asChild>
+                    <Button variant='tertiary' className='p-0'>
                       <div className='relative w-full h-full rounded-full overflow-hidden'>
                         {mediaItems[mediaItems.length - 1].type === 'photo' ? (
                           <img
@@ -314,37 +331,39 @@ export default function CreateListing() {
                           </>
                         )}
                       </div>
-                    ) : (
-                      <MediaImagePlus />
-                    )}
-                  </Button>
-                </DrawerTrigger>
-                <DrawerContent className="p-6">
-                  <DrawerHeader>
-                    <DrawerTitle>
-                      Media
-                    </DrawerTitle>
-                  </DrawerHeader>
-                  <div className="mt-4">
-                    <div className="mb-4">
-                      <MediaGrid
-                        mediaItems={mediaItems}
-                        onRemoveItem={removeMediaItem}
-                      />
-                    </div>
-                    <Button
-                      variant="primary"
-                      fullWidth
-                      onClick={handleUploadClick}
-                    >
-                      <MediaImagePlus />
-                      Add Photo / Video
                     </Button>
-                  </div>
-                </DrawerContent>
-              </Drawer>
+                  </DrawerTrigger>
+                  <DrawerContent className="p-6">
+                    <DrawerHeader>
+                      <DrawerTitle>
+                        Media
+                      </DrawerTitle>
+                    </DrawerHeader>
+                    <div className="mt-4">
+                      <div className="mb-4">
+                        <MediaGrid
+                          mediaItems={mediaItems}
+                          onRemoveItem={removeMediaItem}
+                        />
+                      </div>
+                      <Button
+                        variant="primary"
+                        fullWidth
+                        onClick={handleUploadClick}
+                      >
+                        <MediaImagePlus />
+                        Add Photo / Video
+                      </Button>
+                    </div>
+                  </DrawerContent>
+                </Drawer>
 
+              ) : (
+                <Button variant='tertiary' className='p-0' onClick={handleUploadClick}>
+                  <MediaImagePlus />
+                </Button>
 
+              )}
             </div>
             <Button
               variant="primary"
@@ -354,7 +373,7 @@ export default function CreateListing() {
             // className="flex items-center gap-2 px-6 flex-1"
             >
               <span>Next</span>
-              <ArrowRight />
+              <NavArrowRight />
             </Button>
           </div>
         </BottomBar>

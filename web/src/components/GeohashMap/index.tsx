@@ -39,11 +39,8 @@ export function GeohashMap({
 
       map.attributionControl.setPrefix(false)
 
-      L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.{ext}', {
-        minZoom: 0,
-        maxZoom: 20,
-        ext: 'png'
-      }).addTo(map)
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      }).addTo(map);
 
       const latRange = bounds[2] - bounds[0];
       const lonRange = bounds[3] - bounds[1];
@@ -58,9 +55,6 @@ export function GeohashMap({
         fillOpacity: 0.5,
         radius: radius
       }).addTo(map);
-
-      // L.marker([latitude, longitude]).addTo(map)
-      //   .bindPopup(`Geohash: ${geohashValue}<br>Lat: ${latitude.toFixed(6)}<br>Lng: ${longitude.toFixed(6)}`);
 
       map.fitBounds(circle.getBounds(), { padding: [20, 20] });
 

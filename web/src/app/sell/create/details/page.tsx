@@ -11,19 +11,17 @@ import {
   TopBar,
   Typography,
   Input,
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
+  Select,
   TextArea
 } from '@worldcoin/mini-apps-ui-kit-react';
-import { ArrowLeft, MediaImagePlus } from 'iconoir-react';
+import { ArrowLeft, MapPin, MediaImagePlus, Pin } from 'iconoir-react';
 
 export default function CreateListingDetails() {
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [price, setPrice] = useState('');
+  const [currency, setCurrency] = useState('USDC');
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
 
   // In a real app, you'd get this from state management or URL params
@@ -45,6 +43,8 @@ export default function CreateListingDetails() {
     const listingData = {
       title,
       description,
+      price,
+      currency,
       media: mediaItems
     };
 
@@ -54,7 +54,7 @@ export default function CreateListingDetails() {
     localStorage.removeItem('listingMedia');
 
     // Navigate to success page or back to main
-    router.push('/listings');
+    router.push('/');
   };
 
   const removeMediaItem = (id: string) => {
@@ -63,7 +63,7 @@ export default function CreateListingDetails() {
     localStorage.setItem('listingMedia', JSON.stringify(updatedMedia));
   };
 
-  const isFormValid = title.trim().length > 0 && description.trim().length > 0;
+  const isFormValid = title.trim().length > 0 && description.trim().length > 0 && price.trim().length > 0;
 
   return (
     <Page>
@@ -109,7 +109,7 @@ export default function CreateListingDetails() {
             <Input
               label="What are you selling?"
               value={title}
-              className='text-base'
+              className='text-md'
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
@@ -124,6 +124,46 @@ export default function CreateListingDetails() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
+          </div>
+
+          {/* Price Input */}
+          <div className='mb-4'>
+            <Typography variant='heading' level={3} className='text-md pb-2 text-gray-700'>
+              Price
+            </Typography>
+            <div className="flex gap-2">
+              <Input
+                label="Enter price"
+                value={price}
+                type="number"
+                className='text-md flex'
+                onChange={(e) => setPrice(e.target.value)}
+              />
+              <div>
+                <Select
+                  value={currency}
+                  onChange={(e) => setCurrency(e)}
+                  options={[{ value: "USDC", label: "USDC" }, { value: "WLD", label: "WLD" }]}
+                >
+                </Select>
+              </div>
+            </div>
+          </div>
+
+          {/* Location Button */}
+          <div className='mb-4'>
+            <Typography variant='heading' level={3} className='text-md pb-2 text-gray-700'>
+              Location
+            </Typography>
+            <Button
+              variant="tertiary"
+              size='sm'
+              className="flex items-center gap-2"
+              onClick={() => console.log('Add location clicked')}
+            >
+              <MapPin />
+              Add Location
+            </Button>
           </div>
         </div>
       </Page.Main>
