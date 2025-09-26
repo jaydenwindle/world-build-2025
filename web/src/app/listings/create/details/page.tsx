@@ -14,7 +14,7 @@ import {
   Select,
   TextArea
 } from '@worldcoin/mini-apps-ui-kit-react';
-import { ArrowLeft, MapPin, MediaImagePlus, Pin } from 'iconoir-react';
+import { ArrowLeft, MapPin, MediaImagePlus } from 'iconoir-react';
 
 export default function CreateListingDetails() {
   const router = useRouter();
@@ -54,7 +54,7 @@ export default function CreateListingDetails() {
     localStorage.removeItem('listingMedia');
 
     // Navigate to success page or back to main
-    router.push('/');
+    router.push('/listings');
   };
 
   const removeMediaItem = (id: string) => {
@@ -168,7 +168,7 @@ export default function CreateListingDetails() {
         </div>
       </Page.Main>
 
-      <Page.Footer>
+      <Page.Footer className='pt-4'>
         <BottomBar>
           <Button
             variant="primary"

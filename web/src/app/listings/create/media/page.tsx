@@ -219,7 +219,7 @@ export default function CreateListing() {
     // Save media items to localStorage for the next page
     localStorage.setItem('listingMedia', JSON.stringify(mediaItems));
     // Navigate to the next step of listing creation
-    router.push('/sell/create/details');
+    router.push('/listings/create/details');
   };
 
   const handleBack = () => {

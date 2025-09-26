@@ -18,9 +18,9 @@ export const Navigation = () => {
   const [value, setValue] = useState('browse');
 
   useEffect(() => {
-    if (pathname === '/' || pathname.includes('/browse')) {
+    if (pathname === '/listings' || pathname.includes('/browse')) {
       setValue('buy');
-    } else if (pathname.includes('/sell')) {
+    } else if (pathname.includes('/listings/seller')) {
       setValue('sell');
     } else if (pathname.includes('/profile')) {
       setValue('profile');
@@ -29,7 +29,9 @@ export const Navigation = () => {
 
   const handleTabChange = (newValue: string) => {
     if (newValue === 'buy') {
-      router.push('/');
+      router.push('/listings');
+    } else if (newValue === 'sell') {
+      router.push('/listings/seller');
     } else {
       router.push(`/${newValue}`);
     }

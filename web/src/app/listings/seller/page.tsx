@@ -30,7 +30,7 @@ export default function Sell() {
               <Button
                 variant="secondary"
                 className="w-full"
-                onClick={() => router.push('/sell/create')}
+                onClick={() => router.push('/listings/create/media')}
               >
                 Upload Photo
               </Button>
