@@ -1,12 +1,70 @@
+'use client'
+
 import { Page } from '@/components/PageLayout';
-import { AuthButton } from '../components/AuthButton';
+import { Navigation } from '@/components/Navigation';
+import { Button, SearchField, Token, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
+import Link from 'next/link';
+import { Search, FilterList } from 'iconoir-react';
 
 export default function Home() {
+  const mockListings = [
+    { id: 1, title: "Vintage Camera", price: 150, image: "https://picsum.photos/400/400?random=1" },
+    { id: 2, title: "Leather Jacket", price: 80, image: "https://picsum.photos/400/400?random=2" },
+    { id: 3, title: "Board Game Set", price: 35, image: "https://picsum.photos/400/400?random=3" },
+    { id: 4, title: "Coffee Maker", price: 120, image: "https://picsum.photos/400/400?random=4" },
+    { id: 5, title: "Running Shoes", price: 90, image: "https://picsum.photos/400/400?random=5" },
+    { id: 6, title: "Really really really long title", price: 25, image: "https://picsum.photos/400/400?random=6" },
+  ];
+
   return (
     <Page>
-      <Page.Main className="flex flex-col items-center justify-center">
-        <AuthButton />
+      <Page.Header>
+        <TopBar title="Listings" endAdornment={<div className='flex flex-row gap-2'>
+          <Button variant='tertiary' size='icon'><FilterList /> </Button>
+          <Link href="/search">
+            <Button variant='tertiary' size='icon'><Search /></Button>
+          </Link>
+        </div>}></TopBar>
+      </Page.Header>
+      <Page.Main className="flex flex-col h-screen bg-white">
+        {/* Search Bar */}
+        {/* <div className="pb-4"> */}
+        {/*   <SearchField placeholder="Search marketplace..." /> */}
+        {/* </div> */}
+
+        {/* Listings Grid */}
+        <div className="flex-1">
+          <div className="grid grid-cols-2 gap-2">
+            {mockListings.map((listing) => (
+              <Link key={listing.id} href={`/listings/${listing.id}`} className="block hover:opacity-80 transition-opacity">
+                {/* Image */}
+                <div className="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
+                  <img
+                    src={listing.image}
+                    alt={listing.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className='absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2'>
+                    <Token value="USDC" size={24} />
+                    <Typography variant="body" className='text-sm text-gray-900'>{listing.price}</Typography>
+                  </div>
+                </div>
+
+                {/* Content */}
+                <div className="p-2">
+                  <Typography variant="body" className='font-bold text-sm text-gray-900 line-clamp-1'>{listing.title}</Typography>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
       </Page.Main>
+      <Page.Footer>
+        <div className="bg-white pt-2">
+          <Navigation />
+        </div>
+      </Page.Footer>
     </Page>
   );
 }
