@@ -167,7 +167,6 @@ export default function CreateListingDetails() {
 				price: parseEther(data.price),
 				currency: zeroAddress,
 				status: 0, // Active
-				createdAt: BigInt(Math.floor(Date.now() / 1000)),
 				name: data.title,
 				description: data.description,
 				images: photoUrls,

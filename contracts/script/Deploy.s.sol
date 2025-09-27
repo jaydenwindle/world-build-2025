@@ -16,7 +16,10 @@ contract DeployScript is Script {
     function run() public {
         vm.startBroadcast();
 
-        multicaller = new MulticallerWithSender();
+        multicaller = MulticallerWithSender(
+            payable(0xEfBafCEae9cb3404f79dD470f7e0ef0a8994e990)
+        );
+        // multicaller = new MulticallerWithSender();
         console.log("Multicaller deployed at:", address(multicaller));
 
         // Deploy Store implementation contract
@@ -33,4 +36,3 @@ contract DeployScript is Script {
         vm.stopBroadcast();
     }
 }
-

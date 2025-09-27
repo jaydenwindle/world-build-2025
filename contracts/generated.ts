@@ -695,7 +695,6 @@ export const storeAbi = [
             internalType: 'enum Store.ListingStatus',
             type: 'uint8',
           },
-          { name: 'createdAt', internalType: 'uint256', type: 'uint256' },
           { name: 'name', internalType: 'string', type: 'string' },
           { name: 'description', internalType: 'string', type: 'string' },
           { name: 'images', internalType: 'string[]', type: 'string[]' },
@@ -745,7 +744,6 @@ export const storeAbi = [
         internalType: 'enum Store.ListingStatus',
         type: 'uint8',
       },
-      { name: 'createdAt', internalType: 'uint256', type: 'uint256' },
       { name: 'name', internalType: 'string', type: 'string' },
       { name: 'description', internalType: 'string', type: 'string' },
     ],
@@ -906,7 +904,6 @@ export const storeAbi = [
             internalType: 'enum Store.ListingStatus',
             type: 'uint8',
           },
-          { name: 'createdAt', internalType: 'uint256', type: 'uint256' },
           { name: 'name', internalType: 'string', type: 'string' },
           { name: 'description', internalType: 'string', type: 'string' },
           { name: 'images', internalType: 'string[]', type: 'string[]' },
@@ -1068,7 +1065,7 @@ export const storeAbi = [
 ] as const
 
 export const storeAddress =
-  '0x0807Fe2FcB9eA84238Ba5b92B5d4BDEA54032493' as const
+  '0x9D09458a6D883Db96bc4acac5d8dC06B1AB0149F' as const
 
 export const storeConfig = { address: storeAddress, abi: storeAbi } as const
 
@@ -1146,7 +1143,7 @@ export const storeFactoryAbi = [
 ] as const
 
 export const storeFactoryAddress =
-  '0x9268CDa7D76601F5F2EF6D0239ea783A1074938A' as const
+  '0xCaeDD94915f9D55932014fa0383BB5A2C3aA086D' as const
 
 export const storeFactoryConfig = {
   address: storeFactoryAddress,
