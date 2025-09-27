@@ -4,7 +4,6 @@ import { TabItem, Tabs } from '@worldcoin/mini-apps-ui-kit-react';
 import { ShoppingBag, DollarCircle } from 'iconoir-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
 
 /**
  * This component uses the UI Kit to navigate between pages
