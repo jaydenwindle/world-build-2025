@@ -23,10 +23,31 @@ export const listing = onchainTable(
 	}),
 );
 
-export const listingRelations = relations(listing, ({ one }) => ({
+export const listingMedia = onchainTable(
+	"listing_media", 
+	(t) => ({
+		listingId: t.bigint(),
+		listingStoreAddress: t.hex(),
+		type: t.text(),
+		url: t.text(),
+	}),
+	(table) => ({
+		pk: primaryKey({ columns: [table.listingStoreAddress, table.listingId, table.url] }),
+	}),
+);
+
+export const listingRelations = relations(listing, ({ one, many }) => ({
 	store: one(store, {
 		fields: [listing.storeAddress],
 		references: [store.address],
+	}),
+	media: many(listingMedia),
+}));
+
+export const listingMediaRelations = relations(listingMedia, ({ one }) => ({
+	listing: one(listing, {
+		fields: [listingMedia.listingStoreAddress, listingMedia.listingId],
+		references: [listing.storeAddress, listing.id],
 	}),
 }));
 

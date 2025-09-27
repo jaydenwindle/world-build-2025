@@ -94,47 +94,68 @@ export default function Home() {
 
 				{/* Listings Grid */}
 				<div className="flex-1">
-					<div className="grid grid-cols-2 gap-2">
-						{listings.data?.map((listing) => (
-							<Link
-								key={listing.id}
-								href={`/listings/${listing.storeAddress}/${listing.id}`}
-								className="block hover:opacity-80 transition-opacity"
-							>
-								{/* Image */}
-								<div className="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
-									{listing.image && (
-										<img
-											src={convertIPFSUriToDisplayUrl(listing.image)}
-											alt=""
-											className="w-full h-full object-cover"
-										/>
-									)}
-									{listing.price && (
-										<div className="absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
-											<Token value="USDC" size={24} />
-											<Typography
-												variant="body"
-												className="text-sm text-gray-900"
-											>
-												{formatEther(listing.price)}
-											</Typography>
-										</div>
-									)}
-								</div>
+					{listings.data && listings.data.length > 0 ? (
+						<div className="grid grid-cols-2 gap-2">
+							{listings.data.map((listing) => (
+								<Link
+									key={listing.id}
+									href={`/listings/${listing.storeAddress}/${listing.id}`}
+									className="block hover:opacity-80 transition-opacity"
+								>
+									{/* Image */}
+									<div className="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
+										{listing.image && (
+											<img
+												src={convertIPFSUriToDisplayUrl(listing.image)}
+												alt=""
+												className="w-full h-full object-cover"
+											/>
+										)}
+										{listing.price && (
+											<div className="absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
+												<Token value="USDC" size={24} />
+												<Typography
+													variant="body"
+													className="text-sm text-gray-900"
+												>
+													{formatEther(listing.price)}
+												</Typography>
+											</div>
+										)}
+									</div>
 
-								{/* Content */}
-								<div className="p-2">
-									<Typography
-										variant="body"
-										className="font-bold text-sm text-gray-900 line-clamp-1"
-									>
-										{listing.name}
-									</Typography>
-								</div>
-							</Link>
-						))}
-					</div>
+									{/* Content */}
+									<div className="p-2">
+										<Typography
+											variant="body"
+											className="font-bold text-sm text-gray-900 line-clamp-1"
+										>
+											{listing.name}
+										</Typography>
+									</div>
+								</Link>
+							))}
+						</div>
+					) : (
+						<div className="flex flex-col items-center justify-center h-full py-12">
+							<div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+								<Search className="w-8 h-8 text-gray-400" />
+							</div>
+							<Typography
+								variant="heading"
+								level={4}
+								className="text-gray-900 mb-2"
+							>
+								No listings yet
+							</Typography>
+							<Typography
+								variant="body"
+								className="text-gray-500 text-center px-8"
+							>
+								Be the first to create a listing on the marketplace
+							</Typography>
+						</div>
+					)}
 				</div>
 			</Page.Main>
 			<Page.Footer>

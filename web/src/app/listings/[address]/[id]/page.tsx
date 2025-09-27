@@ -17,12 +17,11 @@ import {
 	Typography,
 } from "@worldcoin/mini-apps-ui-kit-react";
 import { Page } from "@/components/PageLayout";
-import { Splide, SplideSlide } from "react-splide-ts";
-import GLightbox from "glightbox";
 import { GeohashMap } from "@/components/GeohashMap";
+import { MediaSlider } from "@/components/MediaSlider";
 import { usePonderQuery } from "@ponder/react";
 import * as schema from "@openmarket/indexer";
-import { convertIPFSUriToDisplayUrl } from "@/utils/mediaUtils";
+import { convertIPFSUriToDisplayUrl, MediaItem } from "@/utils/mediaUtils";
 import { formatEther } from "viem";
 import { eq, and } from "@ponder/client";
 
@@ -51,17 +50,24 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 				.limit(1),
 	});
 
+	const listingMediaQuery = usePonderQuery({
+		queryFn: (db) =>
+			db
+				.select()
+				.from(schema.listingMedia)
+				.where(
+					and(
+						eq(
+							schema.listingMedia.listingStoreAddress,
+							address as `0x${string}`,
+						),
+						eq(schema.listingMedia.listingId, BigInt(id)),
+					),
+				),
+	});
+
 	const listing = listingQuery.data?.[0];
-
-	useEffect(() => {
-		const lightbox = GLightbox({
-			selector: "[data-glightbox]",
-		});
-
-		return () => {
-			lightbox.destroy();
-		};
-	}, []);
+	const media = listingMediaQuery.data || [];
 
 	const handleChatClick = () => {
 		// Handle chat functionality
@@ -73,7 +79,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 		return text.slice(0, limit) + "...";
 	};
 
-	if (listingQuery.isLoading) {
+	if (listingQuery.isLoading || listingMediaQuery.isLoading) {
 		return (
 			<Page>
 				<Page.Header>
@@ -129,10 +135,31 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 		);
 	}
 
-	// Create images array from the single image, fallback to placeholder
-	const images = listing.image
-		? [listing.image]
-		: ["https://picsum.photos/600/400?random=10"];
+	// Create media array from listingMedia, fallback to listing.image or placeholder
+	let mediaItems: MediaItem[];
+	if (media.length > 0) {
+		mediaItems = media.map((item, index) => ({
+			id: `${item.listingStoreAddress}-${item.listingId}-${index}`,
+			type: item.type === "image" ? "photo" : "video",
+			url: convertIPFSUriToDisplayUrl(item.url),
+		}));
+	} else if (listing?.image) {
+		mediaItems = [
+			{
+				id: `${listing.storeAddress}-${listing.id}-fallback`,
+				type: "photo",
+				url: convertIPFSUriToDisplayUrl(listing.image),
+			},
+		];
+	} else {
+		mediaItems = [
+			{
+				id: "placeholder",
+				type: "photo",
+				url: "https://picsum.photos/600/400?random=10",
+			},
+		];
+	}
 
 	return (
 		<Page>
@@ -153,29 +180,8 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 
 			<Page.Main className="p-0">
 				<div className="flex flex-col">
-					{/* Image Carousel */}
-					<div className=" overflow-hidden">
-						<Splide
-							options={{
-								arrows: false,
-							}}
-						>
-							{images.map((image, index) => (
-								<SplideSlide key={image}>
-									<a
-										href={convertIPFSUriToDisplayUrl(image)}
-										data-glightbox={`type: image`}
-									>
-										<img
-											src={convertIPFSUriToDisplayUrl(image)}
-											alt=""
-											className="w-full h-auto cursor-pointer aspect-square object-cover"
-										/>
-									</a>
-								</SplideSlide>
-							))}
-						</Splide>
-					</div>
+					{/* Media Carousel */}
+					<MediaSlider mediaItems={mediaItems} />
 
 					<div className="p-6">
 						<Typography variant="heading" level={1} className="text-xl mb-4">
@@ -191,16 +197,16 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 									</Typography>
 								</div>
 							)}
-							<Chip
-								label="Verified"
-								variant="success"
-								icon={<UserBadgeCheck />}
-							></Chip>
-							<Chip
-								label="Sponsored"
-								variant="warning"
-								icon={<StarSolid />}
-							></Chip>
+							{/* <Chip */}
+							{/* 	label="Verified" */}
+							{/* 	variant="success" */}
+							{/* 	icon={<UserBadgeCheck />} */}
+							{/* ></Chip> */}
+							{/* <Chip */}
+							{/* 	label="Sponsored" */}
+							{/* 	variant="warning" */}
+							{/* 	icon={<StarSolid />} */}
+							{/* ></Chip> */}
 						</div>
 
 						{/* Description */}

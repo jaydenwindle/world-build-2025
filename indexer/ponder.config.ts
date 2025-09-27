@@ -19,7 +19,7 @@ export default createConfig({
 			chain: "worldchain",
 			address: storeFactoryAddress,
 			abi: storeFactoryAbi,
-			startBlock: 19829840,
+			startBlock: 19833847,
 		},
 		Store: {
 			abi: storeAbi,
@@ -33,7 +33,7 @@ export default createConfig({
 				}),
 				parameter: "store",
 			}),
-			startBlock: 19829840,
+			startBlock: 19833847,
 		},
 	},
 });
