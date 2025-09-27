@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm, Controller } from 'react-hook-form';
 import { Page } from '@/components/PageLayout';
 import { MediaSlider } from '@/components/MediaSlider';
 import { MediaItem, convertIPFSUrisToDisplayUrls } from '@/utils/mediaUtils';
@@ -16,12 +17,25 @@ import {
 } from '@worldcoin/mini-apps-ui-kit-react';
 import { ArrowLeft, MapPin, MediaImagePlus } from 'iconoir-react';
 
+interface FormData {
+  title: string;
+  description: string;
+  price: string;
+  currency: string;
+}
+
 export default function CreateListingDetails() {
   const router = useRouter();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [currency, setCurrency] = useState('USDC');
+  const { register, handleSubmit, watch, control, formState: { errors, isValid } } = useForm<FormData>({
+    defaultValues: {
+      title: '',
+      description: '',
+      price: '',
+      currency: 'USDC'
+    },
+    mode: 'onChange'
+  });
+
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
 
   // In a real app, you'd get this from state management or URL params
@@ -40,13 +54,10 @@ export default function CreateListingDetails() {
     router.back();
   };
 
-  const handleCreateListing = () => {
+  const onSubmit = (data: FormData) => {
     // Handle listing creation
     const listingData = {
-      title,
-      description,
-      price,
-      currency,
+      ...data,
       media: mediaItems
     };
 
@@ -65,7 +76,6 @@ export default function CreateListingDetails() {
     localStorage.setItem('listingMedia', JSON.stringify(updatedMedia));
   };
 
-  const isFormValid = title.trim().length > 0 && description.trim().length > 0 && price.trim().length > 0;
 
   return (
     <Page>
@@ -110,10 +120,18 @@ export default function CreateListingDetails() {
             </Typography>
             <Input
               label="What are you selling?"
-              value={title}
               className='text-md'
-              onChange={(e) => setTitle(e.target.value)}
+              error={!!errors.title}
+              {...register('title', {
+                required: 'Title is required',
+                minLength: { value: 1, message: 'Title must not be empty' }
+              })}
             />
+            {errors.title && (
+              <Typography variant='body' className='text-sm text-red-500 mt-1'>
+                {errors.title.message}
+              </Typography>
+            )}
           </div>
 
           {/* Description Input */}
@@ -123,9 +141,17 @@ export default function CreateListingDetails() {
             </Typography>
             <TextArea
               label="Describe your item in detail..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              error={!!errors.description}
+              {...register('description', {
+                required: 'Description is required',
+                minLength: { value: 1, message: 'Description must not be empty' }
+              })}
             />
+            {errors.description && (
+              <Typography variant='body' className='text-sm text-red-500 mt-1'>
+                {errors.description.message}
+              </Typography>
+            )}
           </div>
 
           {/* Price Input */}
@@ -136,20 +162,37 @@ export default function CreateListingDetails() {
             <div className="flex gap-2">
               <Input
                 label="Enter price"
-                value={price}
                 type="number"
                 className='text-md flex'
-                onChange={(e) => setPrice(e.target.value)}
+                error={!!errors.price}
+                {...register('price', {
+                  required: 'Price is required',
+                  pattern: {
+                    value: /^[0-9]+(\.[0-9]{1,2})?$/,
+                    message: 'Price must be a valid number'
+                  },
+                  min: { value: 0.01, message: 'Price must be greater than 0' }
+                })}
               />
               <div>
-                <Select
-                  value={currency}
-                  onChange={(e) => setCurrency(e)}
-                  options={[{ value: "USDC", label: "USDC" }, { value: "WLD", label: "WLD" }]}
-                >
-                </Select>
+                <Controller
+                  name="currency"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={[{ value: "USDC", label: "USDC" }, { value: "WLD", label: "WLD" }]}
+                    />
+                  )}
+                />
               </div>
             </div>
+            {errors.price && (
+              <Typography variant='body' className='text-sm text-red-500 mt-1'>
+                {errors.price.message}
+              </Typography>
+            )}
           </div>
 
           {/* Location Button */}
@@ -174,8 +217,8 @@ export default function CreateListingDetails() {
         <BottomBar>
           <Button
             variant="primary"
-            onClick={handleCreateListing}
-            disabled={!isFormValid}
+            onClick={handleSubmit(onSubmit)}
+            disabled={!isValid}
             fullWidth
           >
             Create Listing

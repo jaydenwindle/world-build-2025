@@ -29,6 +29,7 @@
     "pinata": "^2.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-hook-form": "^7.63.0",
     "react-leaflet": "^5.0.0",
     "tailwind-merge": "^3.2.0",
     "viem": "2.23.5"
