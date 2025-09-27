@@ -5,35 +5,18 @@ import { Navigation } from '@/components/Navigation';
 import { Button, TopBar } from '@worldcoin/mini-apps-ui-kit-react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { useEffect, useState } from 'react';
 import { walletAuth } from '@/auth/wallet';
 
 export default function Sell() {
   const router = useRouter();
-  const { data: session, status } = useSession();
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
-
-  useEffect(() => {
-    // Only run authentication check once when component mounts
-    if (status === 'loading') return; // Still loading session
-    
-    if (!session && !isAuthenticating) {
-      setIsAuthenticating(true);
-      walletAuth().catch((error) => {
-        console.error('Authentication failed:', error);
-        // Navigate back to buy tab if auth fails
-        router.push('/listings');
-      }).finally(() => {
-        setIsAuthenticating(false);
-      });
-    }
-  }, [session, status, isAuthenticating, router]);
+  const { data: session } = useSession();
 
   const handleUploadPhoto = async () => {
-    // Check authentication again when user clicks upload
+    // Check authentication when user clicks upload
     if (!session) {
       try {
-        await walletAuth();
+        await walletAuth('/listings/create/media');
+        // If auth succeeds, it will redirect directly to the media upload page
       } catch (error) {
         console.error('Authentication failed:', error);
         return; // Don't proceed if auth fails

@@ -9,10 +9,11 @@ import { getNewNonces } from './server-helpers';
  * producing a `signedNonce`. The `signedNonce` ensures the response we receive from wallet auth
  * is authentic and matches our session creation.
  *
+ * @param {string} redirectTo - Optional URL to redirect to after successful authentication
  * @returns {Promise<SignInResponse>} The result of the sign-in attempt.
  * @throws {Error} If wallet authentication fails at any step.
  */
-export const walletAuth = async () => {
+export const walletAuth = async (redirectTo?: string) => {
   const { nonce, signedNonce } = await getNewNonces();
 
   const result = await MiniKit.commandsAsync.walletAuth({
@@ -37,7 +38,7 @@ export const walletAuth = async () => {
   }
 
   await signIn('credentials', {
-    redirectTo: '/home',
+    redirectTo: redirectTo || '/',
     nonce,
     signedNonce,
     finalPayloadJson: JSON.stringify(result.finalPayload),
