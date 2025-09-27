@@ -274,7 +274,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 			<Page.Footer>
 				<Button
 					fullWidth
-					className="mb-2"
+					className="mt-4"
 					onClick={async () => {
 						if (session?.user.id) {
 							const { username } = await MiniKit.getUserByAddress(

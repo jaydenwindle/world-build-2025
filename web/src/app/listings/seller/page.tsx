@@ -193,7 +193,7 @@ export default function Sell() {
 								>
 									Start Selling Today
 								</Typography>
-								<Typography variant="body" className="text-gray-600 mb-6">
+								<Typography variant="body" className="text-gray-600 pb-6">
 									Sign in to view and manage your listings
 								</Typography>
 								<Button
