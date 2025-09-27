@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Page } from '@/components/PageLayout';
 import { MediaGrid } from '@/components/MediaGrid';
 import { MediaItem, uploadToIPFS, getIPFSDisplayUrl } from '@/utils/mediaUtils';
