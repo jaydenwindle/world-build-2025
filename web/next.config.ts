@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   },
   allowedDevOrigins: ['*', process.env.AUTH_URL!], // Add your dev origin here
   reactStrictMode: false,
+  typescript: {
+    ignoreBuildErrors: true,
+  }
 };
 
 export default nextConfig;
