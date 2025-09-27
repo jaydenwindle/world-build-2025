@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Page } from '@/components/PageLayout';
 import { MediaGrid } from '@/components/MediaGrid';
 import { MediaItem, uploadToIPFS, getIPFSDisplayUrl } from '@/utils/mediaUtils';
@@ -22,12 +22,14 @@ export default function CreateListing() {
 
   const startCamera = useCallback(async () => {
     try {
-      // Request microphone permission first
+      // Request microphone permission first and wait for it to complete
       let audioEnabled = false;
       try {
+        console.log('Requesting microphone permission...');
         const permissionResult = await MiniKit.commandsAsync.requestPermission({
           permission: Permission.Microphone
         });
+        console.log('Permission result:', permissionResult);
 
         if (permissionResult?.finalPayload.status === 'success') {
           audioEnabled = true;
@@ -39,15 +41,19 @@ export default function CreateListing() {
         console.log('Permission request failed, proceeding without audio:', permissionError);
       }
 
+      console.log('Starting camera with audio:', audioEnabled);
+      
       // Start camera with or without audio based on permission
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
         audio: audioEnabled
       });
 
+      console.log('Camera stream obtained');
       setStream(mediaStream);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        console.log('Camera stream set to video element');
       }
     } catch (error) {
       console.error('Error accessing camera:', error);
@@ -306,10 +312,10 @@ export default function CreateListing() {
 
 
   // Initialize camera on component mount
-  useState(() => {
+  useEffect(() => {
     startCamera();
     return () => stopCamera();
-  });
+  }, [startCamera, stopCamera]);
 
   return (
     <Page>
