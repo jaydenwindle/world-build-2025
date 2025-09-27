@@ -6,7 +6,7 @@ const pinata = new PinataSDK({
   pinataGateway: process.env.PINATA_GATEWAY,
 });
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     // Generate presigned URL for direct upload to Pinata
     const signedUrl = await pinata.upload.public.createSignedURL({

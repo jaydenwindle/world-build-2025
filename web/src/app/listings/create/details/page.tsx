@@ -26,7 +26,7 @@ interface FormData {
 
 export default function CreateListingDetails() {
   const router = useRouter();
-  const { register, handleSubmit, watch, control, formState: { errors, isValid }, setValue, trigger } = useForm<FormData>({
+  const { register, handleSubmit, control, formState: { errors, isValid }, setValue, trigger } = useForm<FormData>({
     defaultValues: {
       title: '',
       description: '',
@@ -108,13 +108,6 @@ export default function CreateListingDetails() {
     // Navigate to success page or back to main
     router.push('/listings');
   };
-
-  const removeMediaItem = (id: string) => {
-    const updatedMedia = mediaItems.filter(item => item.id !== id);
-    setMediaItems(updatedMedia);
-    localStorage.setItem('listingMedia', JSON.stringify(updatedMedia));
-  };
-
 
   return (
     <Page>

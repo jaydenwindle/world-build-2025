@@ -1,7 +1,7 @@
 'use client';
 
 import { TabItem, Tabs } from '@worldcoin/mini-apps-ui-kit-react';
-import { ShoppingBag, DollarCircle, User } from 'iconoir-react';
+import { ShoppingBag, DollarCircle } from 'iconoir-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 

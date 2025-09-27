@@ -2,7 +2,7 @@
 
 import { Page } from '@/components/PageLayout';
 import { Navigation } from '@/components/Navigation';
-import { Button, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
+import { Button, TopBar } from '@worldcoin/mini-apps-ui-kit-react';
 import { useRouter } from 'next/navigation';
 
 export default function Sell() {

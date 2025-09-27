@@ -5,7 +5,7 @@ import { Page } from '@/components/PageLayout';
 import { MediaGrid } from '@/components/MediaGrid';
 import { MediaItem, uploadToIPFS, getIPFSDisplayUrl } from '@/utils/mediaUtils';
 import { BottomBar, Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
-import { Camera, Plus, ArrowRight, NavArrowLeft, Play, Trash, MediaImagePlus, PlaySolid, NavArrowRight } from 'iconoir-react';
+import { NavArrowLeft, MediaImagePlus, PlaySolid, NavArrowRight } from 'iconoir-react';
 import { useRouter } from 'next/navigation';
 
 export default function CreateListing() {

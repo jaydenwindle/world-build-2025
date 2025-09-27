@@ -1,19 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { NavArrowLeft, NavArrowRight, ChatBubbleEmpty, CheckCircleSolid, UserBadgeCheck, StarSolid, ShareIos, Bookmark } from 'iconoir-react';
+import { NavArrowLeft, UserBadgeCheck, StarSolid, ShareIos, Bookmark } from 'iconoir-react';
 import { Button, Chip, Input, Token, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
 import { Page } from '@/components/PageLayout';
 import { Splide, SplideSlide } from 'react-splide-ts';
 import GLightbox from 'glightbox';
-import { Shield, Star } from 'iconoir-react/regular';
 import { GeohashMap } from '@/components/GeohashMap';
 
 
-interface ListingDetailsProps {
-  params: { id: string };
-  searchParams: { [key: string]: string | string[] | undefined };
-}
+// interface ListingDetailsProps {
+//   params: { id: string };
+//   searchParams: { [key: string]: string | string[] | undefined };
+// }
 
 interface ListingData {
   id: string;

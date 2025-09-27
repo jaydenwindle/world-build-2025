@@ -2,7 +2,7 @@
 
 import { Page } from '@/components/PageLayout';
 import { Navigation } from '@/components/Navigation';
-import { Button, SearchField, Token, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
+import { Button, Token, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
 import Link from 'next/link';
 import { Search, FilterList } from 'iconoir-react';
 

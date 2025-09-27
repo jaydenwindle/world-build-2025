@@ -25,7 +25,7 @@ export function MediaSlider({ mediaItems, className = '', showArrows = false }: 
     };
   }, [mediaItems]);
 
-  const handleVideoError = (itemId: string, error: any) => {
+  const handleVideoError = (itemId: string, error: Error) => {
     console.error('Video error for item', itemId, ':', error);
     setFailedVideos(prev => new Set(prev).add(itemId));
   };
