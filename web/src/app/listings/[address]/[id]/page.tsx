@@ -7,6 +7,7 @@ import {
 	StarSolid,
 	ShareIos,
 	Bookmark,
+	ChatBubble,
 } from "iconoir-react";
 import {
 	Button,
@@ -24,6 +25,9 @@ import * as schema from "@openmarket/indexer";
 import { convertIPFSUriToDisplayUrl, MediaItem } from "@/utils/mediaUtils";
 import { formatEther } from "viem";
 import { eq, and } from "@ponder/client";
+import { MiniKit } from "@worldcoin/minikit-js";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
 
 interface ListingDetailsProps {
 	params: {
@@ -35,6 +39,8 @@ interface ListingDetailsProps {
 export default function ListingDetails({ params }: ListingDetailsProps) {
 	const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 	const { address, id } = params;
+
+	const { data: session } = useSession();
 
 	const listingQuery = usePonderQuery({
 		queryFn: (db) =>
@@ -75,7 +81,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 	};
 
 	const truncateDescription = (text: string, limit: number = 150) => {
-		if (text.length <= limit) return text;
+		if (text?.length <= limit) return text;
 		return text.slice(0, limit) + "...";
 	};
 
@@ -137,7 +143,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 
 	// Create media array from listingMedia, fallback to listing.image or placeholder
 	let mediaItems: MediaItem[];
-	if (media.length > 0) {
+	if (media?.length > 0) {
 		mediaItems = media.map((item, index) => ({
 			id: `${item.listingStoreAddress}-${item.listingId}-${index}`,
 			type: item.type === "image" ? "photo" : "video",
@@ -225,7 +231,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 										: truncateDescription(listing.description)}
 								</Typography>
 
-								{listing.description.length > 150 && (
+								{listing.description?.length > 150 && (
 									<button
 										type="button"
 										onClick={() =>
@@ -254,33 +260,52 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 								className="border border-gray-200"
 							/>
 						</div> */}
+						<div className="flex flex-row gap-2 justify-center">
+							<Button fullWidth size="sm" variant="secondary">
+								<Bookmark /> Save
+							</Button>
+							<Button fullWidth size="sm" variant="secondary">
+								<ShareIos /> Share
+							</Button>
+						</div>
 					</div>
 				</div>
 			</Page.Main>
 			<Page.Footer>
-				<Input
-					className="my-4"
-					label="Reply"
-					aria-placeholder="hi, is this available?"
-					endAdornment={
-						<Button
-							onClick={handleChatClick}
-							variant="secondary"
-							size="sm"
-							className="w-full p-0 border-0 gap-1"
-						>
-							Send
-						</Button>
-					}
-				></Input>
-				<div className="flex flex-row gap-2 justify-center">
-					<Button fullWidth size="sm" variant="secondary">
-						<Bookmark /> Save
-					</Button>
-					<Button fullWidth size="sm" variant="secondary">
-						<ShareIos /> Share
-					</Button>
-				</div>
+				<Button
+					fullWidth
+					className="mb-2"
+					onClick={async () => {
+						if (session?.user.id) {
+							const { username } = await MiniKit.getUserByAddress(
+								session?.user.id,
+							);
+
+							const link = `https://worldcoin.org/mini-app?app_id=app_e293fcd0565f45ca296aa317212d8741&path=/${username}/draft?message=hi from openmarket!`;
+
+							console.log(link);
+
+							window.location.href = link;
+						}
+					}}
+				>
+					<ChatBubble /> Message Seller
+				</Button>
+				{/* <Input */}
+				{/* 	className="my-4" */}
+				{/* 	label="Reply" */}
+				{/* 	aria-placeholder="hi, is this available?" */}
+				{/* 	endAdornment={ */}
+				{/* 		<Button */}
+				{/* 			onClick={handleChatClick} */}
+				{/* 			variant="secondary" */}
+				{/* 			size="sm" */}
+				{/* 			className="w-full p-0 border-0 gap-1" */}
+				{/* 		> */}
+				{/* 			Send */}
+				{/* 		</Button> */}
+				{/* 	} */}
+				{/* ></Input> */}
 			</Page.Footer>
 		</Page>
 	);
