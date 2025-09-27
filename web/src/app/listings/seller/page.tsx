@@ -44,7 +44,6 @@ export default function Sell() {
 				)
 				.where(eq(schema.store.owner, session?.user.id as `0x${string}`));
 		},
-		enabled: false,
 	});
 
 	const handleUploadPhoto = async () => {
@@ -63,7 +62,7 @@ export default function Sell() {
 		}
 	};
 
-	const listings = userListings.data || [];
+	const listings = userListings.data ?? [];
 
 	return (
 		<Page>
