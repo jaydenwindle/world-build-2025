@@ -131,7 +131,7 @@ export default function CreateListingDetails() {
             value: data.currency
           },
           {
-            trait_type: "Attachment Count",
+            trait_type: "Attachments",
             value: mediaItems.length
           },
           {
@@ -147,7 +147,8 @@ export default function CreateListingDetails() {
       const metadataBlob = new Blob([JSON.stringify(nftMetadata, null, 2)], {
         type: 'application/json'
       });
-      const metadataFile = new File([metadataBlob], `${data.title.replace(/[^a-zA-Z0-9]/g, '_')}_metadata.json`, {
+      const timestamp = Date.now();
+      const metadataFile = new File([metadataBlob], `${timestamp}_metadata.json`, {
         type: 'application/json'
       });
 
