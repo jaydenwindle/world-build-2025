@@ -13,8 +13,5 @@
 		"enabled": true,
 		"clientKind": "git",
 		"useIgnoreFile": true
-	},
-	"files": {
-		"includes": ["**", "!contracts/lib/**/*"]
 	}
 }
