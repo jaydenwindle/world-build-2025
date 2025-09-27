@@ -23,7 +23,7 @@ contract StoreFactory {
         address owner,
         bytes32 salt
     ) external returns (address store) {
-        bytes32 deploySalt = keccak256(abi.encodePacked(owner, salt));
+        bytes32 deploySalt = _encodeSalt(owner, salt);
 
         store = LibClone.predictDeterministicAddress(
             implementation,
@@ -37,5 +37,26 @@ contract StoreFactory {
         IStore(store).initialize(owner);
 
         emit StoreCreated(store, owner, salt);
+    }
+
+    function getStoreAddress(
+        address owner,
+        bytes32 salt
+    ) external view returns (address) {
+        bytes32 deploySalt = _encodeSalt(owner, salt);
+
+        return
+            LibClone.predictDeterministicAddress(
+                implementation,
+                deploySalt,
+                address(this)
+            );
+    }
+
+    function _encodeSalt(
+        address owner,
+        bytes32 salt
+    ) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(owner, salt));
     }
 }
