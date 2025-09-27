@@ -44,6 +44,7 @@ export default function Sell() {
 				)
 				.where(eq(schema.store.owner, session?.user.id as `0x${string}`));
 		},
+		enabled: !!session?.user.id,
 	});
 
 	const handleUploadPhoto = async () => {
