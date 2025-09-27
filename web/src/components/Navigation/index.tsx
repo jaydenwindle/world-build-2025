@@ -5,7 +5,6 @@ import { ShoppingBag, DollarCircle } from 'iconoir-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { walletAuth } from '@/auth/wallet';
 
 /**
  * This component uses the UI Kit to navigate between pages
@@ -18,7 +17,6 @@ export const Navigation = () => {
   const router = useRouter();
   const pathname = usePathname();
   const [value, setValue] = useState('browse');
-  const { data: session } = useSession();
 
   useEffect(() => {
     if (pathname === '/listings' || pathname.includes('/browse')) {
