@@ -63,7 +63,7 @@ export default function SearchPage() {
 					{searchQuery ? (
 						<div>
 							<Typography variant="body" className="text-gray-600 mb-4">
-								{mockSearchResults.length} results for &quot;{searchQuery}&quot;
+								{mockSearchResults?.length} results for &quot;{searchQuery}&quot;
 							</Typography>
 							<div className="grid grid-cols-2 gap-2">
 								{mockSearchResults.map((listing) => (

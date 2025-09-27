@@ -94,7 +94,7 @@ export default function Home() {
 
 				{/* Listings Grid */}
 				<div className="flex-1">
-					{listings.data && listings.data.length > 0 ? (
+					{listings.data && listings.data?.length > 0 ? (
 						<div className="grid grid-cols-2 gap-2">
 							{listings.data.map((listing) => (
 								<Link

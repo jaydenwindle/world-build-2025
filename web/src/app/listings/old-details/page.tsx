@@ -70,7 +70,7 @@ export default function ListingDetails() {
 	};
 
 	const truncateDescription = (text: string, limit: number = 150) => {
-		if (text.length <= limit) return text;
+		if (text?.length <= limit) return text;
 		return text.slice(0, limit) + "...";
 	};
 
@@ -153,7 +153,7 @@ export default function ListingDetails() {
 									: truncateDescription(listing.description)}
 							</Typography>
 
-							{listing.description.length > 150 && (
+							{listing.description?.length > 150 && (
 								<button
 									onClick={() =>
 										setIsDescriptionExpanded(!isDescriptionExpanded)

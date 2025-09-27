@@ -444,14 +444,14 @@ export default function CreateListing() {
 				<BottomBar direction="horizontal">
 					<div className="pt-4 flex flex-row gap-4 items-center justify-center">
 						<div className="items-center justify-center">
-							{mediaItems.length > 0 ? (
+							{mediaItems?.length > 0 ? (
 								<Drawer height="fit">
 									<DrawerTrigger asChild>
 										<Button variant="tertiary" className="p-0">
 											<div className="relative w-full h-full rounded-full overflow-hidden">
-												{mediaItems[mediaItems.length - 1].type === "photo" ? (
+												{mediaItems[mediaItems?.length - 1]?.type === "photo" ? (
 													<img
-														src={mediaItems[mediaItems.length - 1].url}
+														src={mediaItems[mediaItems?.length - 1]?.url}
 														alt="Latest capture"
 														className="absolute inset-0 w-full h-full object-cover"
 													/>
@@ -459,8 +459,8 @@ export default function CreateListing() {
 													<>
 														<img
 															src={
-																mediaItems[mediaItems.length - 1].thumbnail ||
-																mediaItems[mediaItems.length - 1].url
+																mediaItems[mediaItems?.length - 1]?.thumbnail ||
+																mediaItems[mediaItems?.length - 1]?.url
 															}
 															alt="Latest video"
 															className="absolute inset-0 w-full h-full object-cover"
@@ -508,7 +508,7 @@ export default function CreateListing() {
 						<Button
 							variant="primary"
 							onClick={handleNext}
-							disabled={mediaItems.length === 0 || uploadsInProgress > 0}
+							disabled={mediaItems?.length === 0 || uploadsInProgress > 0}
 							fullWidth
 							// className="flex items-center gap-2 px-6 flex-1"
 						>

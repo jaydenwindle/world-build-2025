@@ -69,7 +69,7 @@ export default function CreateListingDetails() {
 	const { data: session, status } = useSession();
 
 	const generateListingWithAI = async (mediaUrls: string[]) => {
-		if (mediaUrls.length === 0) return;
+		if (mediaUrls?.length === 0) return;
 
 		setIsGenerating(true);
 		try {
@@ -111,7 +111,7 @@ export default function CreateListingDetails() {
 			setMediaItems(convertedMedia);
 
 			// Auto-generate listing details when media is loaded
-			if (convertedMedia.length > 0) {
+			if (convertedMedia?.length > 0) {
 				const mediaUrls = convertedMedia.map((item: MediaItem) => item.url);
 				generateListingWithAI(mediaUrls);
 			}
@@ -243,7 +243,7 @@ export default function CreateListingDetails() {
 
 			<Page.Main className="p-0">
 				{/* Media Preview */}
-				{mediaItems.length > 0 ? (
+				{mediaItems?.length > 0 ? (
 					<div className="overflow-hidden">
 						<MediaSlider mediaItems={mediaItems} showArrows={false} />
 					</div>

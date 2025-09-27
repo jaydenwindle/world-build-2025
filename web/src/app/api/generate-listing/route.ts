@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
 	try {
 		const { mediaUrls } = await request.json();
 
-		if (!mediaUrls || !Array.isArray(mediaUrls) || mediaUrls.length === 0) {
+		if (!mediaUrls || !Array.isArray(mediaUrls) || mediaUrls?.length === 0) {
 			return NextResponse.json(
 				{ error: "Media URLs are required" },
 				{ status: 400 },

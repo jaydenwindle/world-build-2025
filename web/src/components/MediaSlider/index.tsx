@@ -38,7 +38,7 @@ export function MediaSlider({
 		console.log("Video loaded successfully for item:", itemId);
 	};
 
-	if (mediaItems.length === 0) {
+	if (mediaItems?.length === 0) {
 		return null;
 	}
 
