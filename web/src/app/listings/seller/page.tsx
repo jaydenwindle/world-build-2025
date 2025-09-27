@@ -3,8 +3,8 @@
 import { Page } from "@/components/PageLayout";
 import { Navigation } from "@/components/Navigation";
 import {
-	Button,
 	TopBar,
+	Button,
 	Typography,
 	Token,
 } from "@worldcoin/mini-apps-ui-kit-react";
@@ -124,9 +124,9 @@ export default function Sell() {
 									</div>
 								)}
 
-								{userListings.data && userListings.data.length > 0 && (
+								{listings.length > 0 && (
 									<div className="grid grid-cols-2 gap-3">
-										{userListings.data.map((listing) => (
+										{listings.map((listing) => (
 											<Link
 												key={`${listing.storeAddress}-${listing.id}`}
 												href={`/listings/${listing.storeAddress}/${listing.id}`}
