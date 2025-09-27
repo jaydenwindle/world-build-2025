@@ -7,6 +7,7 @@ import { MediaItem, uploadToIPFS, getIPFSDisplayUrl } from '@/utils/mediaUtils';
 import { BottomBar, Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
 import { NavArrowLeft, MediaImagePlus, PlaySolid, NavArrowRight } from 'iconoir-react';
 import { useRouter } from 'next/navigation';
+import MiniKit from '@worldcoin/minikit-js';
 
 export default function CreateListing() {
   const router = useRouter();
@@ -21,10 +22,29 @@ export default function CreateListing() {
 
   const startCamera = useCallback(async () => {
     try {
+      // Request microphone permission first
+      let audioEnabled = false;
+      try {
+        const permissionResult = await MiniKit.commands.requestPermission({
+          permission: 'microphone'
+        });
+        
+        if (permissionResult.isSuccessful && permissionResult.finalPayload === 'granted') {
+          audioEnabled = true;
+          console.log('Microphone permission granted');
+        } else {
+          console.log('Microphone permission denied or not available');
+        }
+      } catch (permissionError) {
+        console.log('Permission request failed, proceeding without audio:', permissionError);
+      }
+
+      // Start camera with or without audio based on permission
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
-        audio: false
+        audio: audioEnabled
       });
+      
       setStream(mediaStream);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
