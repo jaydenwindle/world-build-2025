@@ -100,7 +100,7 @@ export default function Sell() {
 									</div>
 								)}
 
-								{listings.length === 0 && !userListings.isLoading && (
+								{listings?.length === 0 && !userListings.isLoading && (
 									<div className="text-center py-16 px-6 flex flex-col items-center">
 										<div className="text-6xl mb-4">📦</div>
 										<Typography
@@ -124,7 +124,7 @@ export default function Sell() {
 									</div>
 								)}
 
-								{listings.length > 0 && (
+								{listings?.length > 0 && (
 									<div className="grid grid-cols-2 gap-3">
 										{listings.map((listing) => (
 											<Link
