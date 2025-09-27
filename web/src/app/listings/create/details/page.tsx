@@ -15,7 +15,7 @@ import {
   Select,
   TextArea
 } from '@worldcoin/mini-apps-ui-kit-react';
-import { ArrowLeft, MapPin, MediaImagePlus } from 'iconoir-react';
+import { ArrowLeft, MapPin, MediaImagePlus, SparkSolid } from 'iconoir-react';
 
 interface FormData {
   title: string;
@@ -26,7 +26,7 @@ interface FormData {
 
 export default function CreateListingDetails() {
   const router = useRouter();
-  const { register, handleSubmit, watch, control, formState: { errors, isValid } } = useForm<FormData>({
+  const { register, handleSubmit, watch, control, formState: { errors, isValid }, setValue, trigger } = useForm<FormData>({
     defaultValues: {
       title: '',
       description: '',
@@ -37,6 +37,38 @@ export default function CreateListingDetails() {
   });
 
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const generateListingWithAI = async (mediaUrls: string[]) => {
+    if (mediaUrls.length === 0) return;
+
+    setIsGenerating(true);
+    try {
+      const response = await fetch('/api/generate-listing', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ mediaUrls }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setValue('title', data.title);
+        setValue('description', data.description);
+        setValue('price', data.price);
+
+        // Trigger validation for all fields after setting values
+        await trigger();
+      } else {
+        console.error('Failed to generate listing');
+      }
+    } catch (error) {
+      console.error('Error generating listing:', error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   // In a real app, you'd get this from state management or URL params
   // For now, we'll get it from localStorage or context
@@ -46,7 +78,14 @@ export default function CreateListingDetails() {
     if (savedMedia) {
       const parsedMedia = JSON.parse(savedMedia);
       // Convert IPFS URIs to display URLs
-      setMediaItems(convertIPFSUrisToDisplayUrls(parsedMedia));
+      const convertedMedia = convertIPFSUrisToDisplayUrls(parsedMedia);
+      setMediaItems(convertedMedia);
+
+      // Auto-generate listing details when media is loaded
+      if (convertedMedia.length > 0) {
+        const mediaUrls = convertedMedia.map((item: MediaItem) => item.url);
+        generateListingWithAI(mediaUrls);
+      }
     }
   }, []);
 
@@ -113,6 +152,16 @@ export default function CreateListingDetails() {
         )}
 
         <div className="p-6">
+          {/* AI Generation Status */}
+          {isGenerating && (
+            <div className="mb-4 p-3 border-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
+              <SparkSolid className="w-4 h-4 text-blue-500 animate-spin" />
+              <Typography variant='body' className='text-sm text-blue-700'>
+                Generating listing details...
+              </Typography>
+            </div>
+          )}
+
           {/* Title Input */}
           <div className='mb-4'>
             <Typography variant='heading' level={3} className='text-md pb-2 text-gray-700'>
@@ -122,6 +171,7 @@ export default function CreateListingDetails() {
               label="What are you selling?"
               className='text-md'
               error={!!errors.title}
+              disabled={isGenerating}
               {...register('title', {
                 required: 'Title is required',
                 minLength: { value: 1, message: 'Title must not be empty' }
@@ -142,6 +192,7 @@ export default function CreateListingDetails() {
             <TextArea
               label="Describe your item in detail..."
               error={!!errors.description}
+              disabled={isGenerating}
               {...register('description', {
                 required: 'Description is required',
                 minLength: { value: 1, message: 'Description must not be empty' }
@@ -165,6 +216,7 @@ export default function CreateListingDetails() {
                 type="number"
                 className='text-md flex'
                 error={!!errors.price}
+                disabled={isGenerating}
                 {...register('price', {
                   required: 'Price is required',
                   pattern: {
@@ -182,6 +234,7 @@ export default function CreateListingDetails() {
                     <Select
                       value={field.value}
                       onChange={field.onChange}
+                      disabled={isGenerating}
                       options={[{ value: "USDC", label: "USDC" }, { value: "WLD", label: "WLD" }]}
                     />
                   )}
@@ -218,10 +271,10 @@ export default function CreateListingDetails() {
           <Button
             variant="primary"
             onClick={handleSubmit(onSubmit)}
-            disabled={!isValid}
+            disabled={!isValid || isGenerating}
             fullWidth
           >
-            Create Listing
+            {isGenerating ? 'Generating...' : 'Create Listing'}
           </Button>
         </BottomBar>
       </Page.Footer>
