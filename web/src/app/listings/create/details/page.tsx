@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { Page } from '@/components/PageLayout';
 import { MediaSlider } from '@/components/MediaSlider';
-import { MediaItem, convertIPFSUrisToDisplayUrls } from '@/utils/mediaUtils';
+import { MediaItem, convertIPFSUrisToDisplayUrls, uploadToIPFS } from '@/utils/mediaUtils';
 import {
   BottomBar,
   Button,
@@ -93,20 +93,75 @@ export default function CreateListingDetails() {
     router.back();
   };
 
-  const onSubmit = (data: FormData) => {
-    // Handle listing creation
-    const listingData = {
-      ...data,
-      media: mediaItems
-    };
+  const onSubmit = async (data: FormData) => {
+    try {
+      setIsGenerating(true);
 
-    console.log('Creating listing with data:', listingData);
+      // Find first photo and video for NFT metadata
+      const firstPhoto = mediaItems.find(item => item.type === 'photo');
+      const firstVideo = mediaItems.find(item => item.type === 'video');
 
-    // Clear saved media
-    localStorage.removeItem('listingMedia');
+      // Create attributes for each media URL
+      const attachmentAttributes = mediaItems.map((item, index) => ({
+        trait_type: `Attachment #${index + 1} (${item.type})`,
+        value: item.url
+      }));
 
-    // Navigate to success page or back to main
-    router.push('/listings');
+      // Create NFT metadata in standard format
+      const nftMetadata = {
+        name: data.title,
+        description: data.description,
+        image: firstPhoto?.url || mediaItems[0]?.url,
+        ...(firstVideo && { animation_url: firstVideo.url }),
+        external_url: window.location.origin,
+        attributes: [
+          {
+            trait_type: "Price",
+            value: data.price
+          },
+          {
+            trait_type: "Currency", 
+            value: data.currency
+          },
+          {
+            trait_type: "Attachment Count",
+            value: mediaItems.length
+          },
+          {
+            trait_type: "Created",
+            value: new Date().toISOString(),
+            display_type: "date"
+          },
+          ...attachmentAttributes
+        ]
+      };
+
+      // Upload metadata to IPFS using helper
+      const metadataBlob = new Blob([JSON.stringify(nftMetadata, null, 2)], {
+        type: 'application/json'
+      });
+      const metadataFile = new File([metadataBlob], `${data.title.replace(/[^a-zA-Z0-9]/g, '_')}_metadata.json`, {
+        type: 'application/json'
+      });
+
+      const { cid, ipfsUrl } = await uploadToIPFS(metadataFile);
+
+      console.log('Listing created with metadata IPFS URL:', ipfsUrl);
+      console.log('Metadata CID:', cid);
+      console.log('NFT Metadata:', nftMetadata);
+
+      // Clear saved media
+      localStorage.removeItem('listingMedia');
+
+      // Navigate to success page or back to main
+      router.push('/listings');
+
+    } catch (error) {
+      console.error('Error creating listing:', error);
+      // You might want to show an error message to the user here
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (

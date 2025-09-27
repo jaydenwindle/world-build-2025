@@ -23,7 +23,7 @@ export default function CreateListing() {
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
-        audio: true
+        audio: false
       });
       setStream(mediaStream);
       if (videoRef.current) {

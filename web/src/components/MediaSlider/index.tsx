@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { SyntheticEvent, useEffect, useState } from 'react';
 import { Splide, SplideSlide } from 'react-splide-ts';
 import GLightbox from 'glightbox';
 import { PlaySolid } from 'iconoir-react';
@@ -25,7 +25,7 @@ export function MediaSlider({ mediaItems, className = '', showArrows = false }: 
     };
   }, [mediaItems]);
 
-  const handleVideoError = (itemId: string, error: Error) => {
+  const handleVideoError = (itemId: string, error: SyntheticEvent) => {
     console.error('Video error for item', itemId, ':', error);
     setFailedVideos(prev => new Set(prev).add(itemId));
   };
