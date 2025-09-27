@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function RootPage() {
-  const router = useRouter();
+	const router = useRouter();
 
-  useEffect(() => {
-    router.replace('/listings');
-  }, [router]);
+	useEffect(() => {
+		router.replace("/listings");
+	}, [router]);
 
-  return null;
+	return null;
 }

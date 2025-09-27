@@ -1,279 +1,1125 @@
 import {
-  createUseReadContract,
-  createUseWriteContract,
-  createUseSimulateContract,
-} from 'wagmi/codegen'
+	createUseReadContract,
+	createUseWriteContract,
+	createUseSimulateContract,
+	createUseWatchContractEvent,
+} from "wagmi/codegen";
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Counter
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 export const counterAbi = [
-  {
-    type: 'function',
-    inputs: [],
-    name: 'increment',
-    outputs: [],
-    stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'number',
-    outputs: [{ name: '', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [{ name: 'newNumber', internalType: 'uint256', type: 'uint256' }],
-    name: 'setNumber',
-    outputs: [],
-    stateMutability: 'nonpayable',
-  },
-] as const
+	{
+		type: "function",
+		inputs: [],
+		name: "increment",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "number",
+		outputs: [{ name: "", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "newNumber", internalType: "uint256", type: "uint256" }],
+		name: "setNumber",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// ERC721
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const erc721Abi = [
+	{
+		type: "function",
+		inputs: [
+			{ name: "account", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+		],
+		name: "approve",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "owner", internalType: "address", type: "address" }],
+		name: "balanceOf",
+		outputs: [{ name: "result", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "id", internalType: "uint256", type: "uint256" }],
+		name: "getApproved",
+		outputs: [{ name: "result", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "owner", internalType: "address", type: "address" },
+			{ name: "operator", internalType: "address", type: "address" },
+		],
+		name: "isApprovedForAll",
+		outputs: [{ name: "result", internalType: "bool", type: "bool" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "name",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "id", internalType: "uint256", type: "uint256" }],
+		name: "ownerOf",
+		outputs: [{ name: "result", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "from", internalType: "address", type: "address" },
+			{ name: "to", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+		],
+		name: "safeTransferFrom",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "from", internalType: "address", type: "address" },
+			{ name: "to", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+			{ name: "data", internalType: "bytes", type: "bytes" },
+		],
+		name: "safeTransferFrom",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "operator", internalType: "address", type: "address" },
+			{ name: "isApproved", internalType: "bool", type: "bool" },
+		],
+		name: "setApprovalForAll",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "interfaceId", internalType: "bytes4", type: "bytes4" }],
+		name: "supportsInterface",
+		outputs: [{ name: "result", internalType: "bool", type: "bool" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "symbol",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "id", internalType: "uint256", type: "uint256" }],
+		name: "tokenURI",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "from", internalType: "address", type: "address" },
+			{ name: "to", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+		],
+		name: "transferFrom",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "owner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "account",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{ name: "id", internalType: "uint256", type: "uint256", indexed: true },
+		],
+		name: "Approval",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "owner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "operator",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "isApproved",
+				internalType: "bool",
+				type: "bool",
+				indexed: false,
+			},
+		],
+		name: "ApprovalForAll",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{ name: "from", internalType: "address", type: "address", indexed: true },
+			{ name: "to", internalType: "address", type: "address", indexed: true },
+			{ name: "id", internalType: "uint256", type: "uint256", indexed: true },
+		],
+		name: "Transfer",
+	},
+	{ type: "error", inputs: [], name: "AccountBalanceOverflow" },
+	{ type: "error", inputs: [], name: "BalanceQueryForZeroAddress" },
+	{ type: "error", inputs: [], name: "NotOwnerNorApproved" },
+	{ type: "error", inputs: [], name: "TokenAlreadyExists" },
+	{ type: "error", inputs: [], name: "TokenDoesNotExist" },
+	{ type: "error", inputs: [], name: "TransferFromIncorrectOwner" },
+	{ type: "error", inputs: [], name: "TransferToNonERC721ReceiverImplementer" },
+	{ type: "error", inputs: [], name: "TransferToZeroAddress" },
+] as const;
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // IMulticall3
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 export const iMulticall3Abi = [
-  {
-    type: 'function',
-    inputs: [
-      {
-        name: 'calls',
-        internalType: 'struct IMulticall3.Call[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'target', internalType: 'address', type: 'address' },
-          { name: 'callData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    name: 'aggregate',
-    outputs: [
-      { name: 'blockNumber', internalType: 'uint256', type: 'uint256' },
-      { name: 'returnData', internalType: 'bytes[]', type: 'bytes[]' },
-    ],
-    stateMutability: 'payable',
-  },
-  {
-    type: 'function',
-    inputs: [
-      {
-        name: 'calls',
-        internalType: 'struct IMulticall3.Call3[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'target', internalType: 'address', type: 'address' },
-          { name: 'allowFailure', internalType: 'bool', type: 'bool' },
-          { name: 'callData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    name: 'aggregate3',
-    outputs: [
-      {
-        name: 'returnData',
-        internalType: 'struct IMulticall3.Result[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'success', internalType: 'bool', type: 'bool' },
-          { name: 'returnData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    stateMutability: 'payable',
-  },
-  {
-    type: 'function',
-    inputs: [
-      {
-        name: 'calls',
-        internalType: 'struct IMulticall3.Call3Value[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'target', internalType: 'address', type: 'address' },
-          { name: 'allowFailure', internalType: 'bool', type: 'bool' },
-          { name: 'value', internalType: 'uint256', type: 'uint256' },
-          { name: 'callData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    name: 'aggregate3Value',
-    outputs: [
-      {
-        name: 'returnData',
-        internalType: 'struct IMulticall3.Result[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'success', internalType: 'bool', type: 'bool' },
-          { name: 'returnData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    stateMutability: 'payable',
-  },
-  {
-    type: 'function',
-    inputs: [
-      {
-        name: 'calls',
-        internalType: 'struct IMulticall3.Call[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'target', internalType: 'address', type: 'address' },
-          { name: 'callData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    name: 'blockAndAggregate',
-    outputs: [
-      { name: 'blockNumber', internalType: 'uint256', type: 'uint256' },
-      { name: 'blockHash', internalType: 'bytes32', type: 'bytes32' },
-      {
-        name: 'returnData',
-        internalType: 'struct IMulticall3.Result[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'success', internalType: 'bool', type: 'bool' },
-          { name: 'returnData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    stateMutability: 'payable',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getBasefee',
-    outputs: [{ name: 'basefee', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [{ name: 'blockNumber', internalType: 'uint256', type: 'uint256' }],
-    name: 'getBlockHash',
-    outputs: [{ name: 'blockHash', internalType: 'bytes32', type: 'bytes32' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getBlockNumber',
-    outputs: [
-      { name: 'blockNumber', internalType: 'uint256', type: 'uint256' },
-    ],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getChainId',
-    outputs: [{ name: 'chainid', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getCurrentBlockCoinbase',
-    outputs: [{ name: 'coinbase', internalType: 'address', type: 'address' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getCurrentBlockDifficulty',
-    outputs: [{ name: 'difficulty', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getCurrentBlockGasLimit',
-    outputs: [{ name: 'gaslimit', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getCurrentBlockTimestamp',
-    outputs: [{ name: 'timestamp', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [{ name: 'addr', internalType: 'address', type: 'address' }],
-    name: 'getEthBalance',
-    outputs: [{ name: 'balance', internalType: 'uint256', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'getLastBlockHash',
-    outputs: [{ name: 'blockHash', internalType: 'bytes32', type: 'bytes32' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [
-      { name: 'requireSuccess', internalType: 'bool', type: 'bool' },
-      {
-        name: 'calls',
-        internalType: 'struct IMulticall3.Call[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'target', internalType: 'address', type: 'address' },
-          { name: 'callData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    name: 'tryAggregate',
-    outputs: [
-      {
-        name: 'returnData',
-        internalType: 'struct IMulticall3.Result[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'success', internalType: 'bool', type: 'bool' },
-          { name: 'returnData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    stateMutability: 'payable',
-  },
-  {
-    type: 'function',
-    inputs: [
-      { name: 'requireSuccess', internalType: 'bool', type: 'bool' },
-      {
-        name: 'calls',
-        internalType: 'struct IMulticall3.Call[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'target', internalType: 'address', type: 'address' },
-          { name: 'callData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    name: 'tryBlockAndAggregate',
-    outputs: [
-      { name: 'blockNumber', internalType: 'uint256', type: 'uint256' },
-      { name: 'blockHash', internalType: 'bytes32', type: 'bytes32' },
-      {
-        name: 'returnData',
-        internalType: 'struct IMulticall3.Result[]',
-        type: 'tuple[]',
-        components: [
-          { name: 'success', internalType: 'bool', type: 'bool' },
-          { name: 'returnData', internalType: 'bytes', type: 'bytes' },
-        ],
-      },
-    ],
-    stateMutability: 'payable',
-  },
-] as const
+	{
+		type: "function",
+		inputs: [
+			{
+				name: "calls",
+				internalType: "struct IMulticall3.Call[]",
+				type: "tuple[]",
+				components: [
+					{ name: "target", internalType: "address", type: "address" },
+					{ name: "callData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		name: "aggregate",
+		outputs: [
+			{ name: "blockNumber", internalType: "uint256", type: "uint256" },
+			{ name: "returnData", internalType: "bytes[]", type: "bytes[]" },
+		],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{
+				name: "calls",
+				internalType: "struct IMulticall3.Call3[]",
+				type: "tuple[]",
+				components: [
+					{ name: "target", internalType: "address", type: "address" },
+					{ name: "allowFailure", internalType: "bool", type: "bool" },
+					{ name: "callData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		name: "aggregate3",
+		outputs: [
+			{
+				name: "returnData",
+				internalType: "struct IMulticall3.Result[]",
+				type: "tuple[]",
+				components: [
+					{ name: "success", internalType: "bool", type: "bool" },
+					{ name: "returnData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{
+				name: "calls",
+				internalType: "struct IMulticall3.Call3Value[]",
+				type: "tuple[]",
+				components: [
+					{ name: "target", internalType: "address", type: "address" },
+					{ name: "allowFailure", internalType: "bool", type: "bool" },
+					{ name: "value", internalType: "uint256", type: "uint256" },
+					{ name: "callData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		name: "aggregate3Value",
+		outputs: [
+			{
+				name: "returnData",
+				internalType: "struct IMulticall3.Result[]",
+				type: "tuple[]",
+				components: [
+					{ name: "success", internalType: "bool", type: "bool" },
+					{ name: "returnData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{
+				name: "calls",
+				internalType: "struct IMulticall3.Call[]",
+				type: "tuple[]",
+				components: [
+					{ name: "target", internalType: "address", type: "address" },
+					{ name: "callData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		name: "blockAndAggregate",
+		outputs: [
+			{ name: "blockNumber", internalType: "uint256", type: "uint256" },
+			{ name: "blockHash", internalType: "bytes32", type: "bytes32" },
+			{
+				name: "returnData",
+				internalType: "struct IMulticall3.Result[]",
+				type: "tuple[]",
+				components: [
+					{ name: "success", internalType: "bool", type: "bool" },
+					{ name: "returnData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getBasefee",
+		outputs: [{ name: "basefee", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "blockNumber", internalType: "uint256", type: "uint256" }],
+		name: "getBlockHash",
+		outputs: [{ name: "blockHash", internalType: "bytes32", type: "bytes32" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getBlockNumber",
+		outputs: [
+			{ name: "blockNumber", internalType: "uint256", type: "uint256" },
+		],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getChainId",
+		outputs: [{ name: "chainid", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getCurrentBlockCoinbase",
+		outputs: [{ name: "coinbase", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getCurrentBlockDifficulty",
+		outputs: [{ name: "difficulty", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getCurrentBlockGasLimit",
+		outputs: [{ name: "gaslimit", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getCurrentBlockTimestamp",
+		outputs: [{ name: "timestamp", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "addr", internalType: "address", type: "address" }],
+		name: "getEthBalance",
+		outputs: [{ name: "balance", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "getLastBlockHash",
+		outputs: [{ name: "blockHash", internalType: "bytes32", type: "bytes32" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "requireSuccess", internalType: "bool", type: "bool" },
+			{
+				name: "calls",
+				internalType: "struct IMulticall3.Call[]",
+				type: "tuple[]",
+				components: [
+					{ name: "target", internalType: "address", type: "address" },
+					{ name: "callData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		name: "tryAggregate",
+		outputs: [
+			{
+				name: "returnData",
+				internalType: "struct IMulticall3.Result[]",
+				type: "tuple[]",
+				components: [
+					{ name: "success", internalType: "bool", type: "bool" },
+					{ name: "returnData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "requireSuccess", internalType: "bool", type: "bool" },
+			{
+				name: "calls",
+				internalType: "struct IMulticall3.Call[]",
+				type: "tuple[]",
+				components: [
+					{ name: "target", internalType: "address", type: "address" },
+					{ name: "callData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		name: "tryBlockAndAggregate",
+		outputs: [
+			{ name: "blockNumber", internalType: "uint256", type: "uint256" },
+			{ name: "blockHash", internalType: "bytes32", type: "bytes32" },
+			{
+				name: "returnData",
+				internalType: "struct IMulticall3.Result[]",
+				type: "tuple[]",
+				components: [
+					{ name: "success", internalType: "bool", type: "bool" },
+					{ name: "returnData", internalType: "bytes", type: "bytes" },
+				],
+			},
+		],
+		stateMutability: "payable",
+	},
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// IStore
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const iStoreAbi = [
+	{
+		type: "function",
+		inputs: [
+			{ name: "initialOwner", internalType: "address", type: "address" },
+		],
+		name: "initialize",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Initializable
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const initializableAbi = [
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "version",
+				internalType: "uint64",
+				type: "uint64",
+				indexed: false,
+			},
+		],
+		name: "Initialized",
+	},
+	{ type: "error", inputs: [], name: "InvalidInitialization" },
+	{ type: "error", inputs: [], name: "NotInitializing" },
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// LibClone
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const libCloneAbi = [
+	{ type: "error", inputs: [], name: "DeploymentFailed" },
+	{ type: "error", inputs: [], name: "ETHTransferFailed" },
+	{ type: "error", inputs: [], name: "SaltDoesNotStartWith" },
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// LibString
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const libStringAbi = [
+	{ type: "error", inputs: [], name: "HexLengthInsufficient" },
+	{ type: "error", inputs: [], name: "StringNot7BitASCII" },
+	{ type: "error", inputs: [], name: "TooBigForSmallString" },
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Ownable
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const ownableAbi = [
+	{
+		type: "function",
+		inputs: [],
+		name: "cancelOwnershipHandover",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "pendingOwner", internalType: "address", type: "address" },
+		],
+		name: "completeOwnershipHandover",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "owner",
+		outputs: [{ name: "result", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "pendingOwner", internalType: "address", type: "address" },
+		],
+		name: "ownershipHandoverExpiresAt",
+		outputs: [{ name: "result", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "renounceOwnership",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "requestOwnershipHandover",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "newOwner", internalType: "address", type: "address" }],
+		name: "transferOwnership",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "pendingOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+		],
+		name: "OwnershipHandoverCanceled",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "pendingOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+		],
+		name: "OwnershipHandoverRequested",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "oldOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "newOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+		],
+		name: "OwnershipTransferred",
+	},
+	{ type: "error", inputs: [], name: "AlreadyInitialized" },
+	{ type: "error", inputs: [], name: "NewOwnerIsZeroAddress" },
+	{ type: "error", inputs: [], name: "NoHandoverRequest" },
+	{ type: "error", inputs: [], name: "Unauthorized" },
+] as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Store
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const storeAbi = [
+	{ type: "constructor", inputs: [], stateMutability: "nonpayable" },
+	{
+		type: "function",
+		inputs: [
+			{ name: "account", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+		],
+		name: "approve",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "owner", internalType: "address", type: "address" }],
+		name: "balanceOf",
+		outputs: [{ name: "result", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "cancelOwnershipHandover",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "pendingOwner", internalType: "address", type: "address" },
+		],
+		name: "completeOwnershipHandover",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "contractURI",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{
+				name: "listing",
+				internalType: "struct Store.Listing",
+				type: "tuple",
+				components: [
+					{ name: "price", internalType: "uint256", type: "uint256" },
+					{ name: "currency", internalType: "address", type: "address" },
+					{
+						name: "status",
+						internalType: "enum Store.ListingStatus",
+						type: "uint8",
+					},
+					{ name: "createdAt", internalType: "uint256", type: "uint256" },
+					{ name: "name", internalType: "string", type: "string" },
+					{ name: "description", internalType: "string", type: "string" },
+					{ name: "images", internalType: "string[]", type: "string[]" },
+					{ name: "videos", internalType: "string[]", type: "string[]" },
+				],
+			},
+		],
+		name: "create",
+		outputs: [{ name: "", internalType: "uint256", type: "uint256" }],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "id", internalType: "uint256", type: "uint256" }],
+		name: "getApproved",
+		outputs: [{ name: "result", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "initialOwner", internalType: "address", type: "address" },
+		],
+		name: "initialize",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "owner", internalType: "address", type: "address" },
+			{ name: "operator", internalType: "address", type: "address" },
+		],
+		name: "isApprovedForAll",
+		outputs: [{ name: "result", internalType: "bool", type: "bool" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "", internalType: "uint256", type: "uint256" }],
+		name: "listings",
+		outputs: [
+			{ name: "price", internalType: "uint256", type: "uint256" },
+			{ name: "currency", internalType: "address", type: "address" },
+			{
+				name: "status",
+				internalType: "enum Store.ListingStatus",
+				type: "uint8",
+			},
+			{ name: "createdAt", internalType: "uint256", type: "uint256" },
+			{ name: "name", internalType: "string", type: "string" },
+			{ name: "description", internalType: "string", type: "string" },
+		],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "name",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "owner",
+		outputs: [{ name: "result", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "id", internalType: "uint256", type: "uint256" }],
+		name: "ownerOf",
+		outputs: [{ name: "result", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "pendingOwner", internalType: "address", type: "address" },
+		],
+		name: "ownershipHandoverExpiresAt",
+		outputs: [{ name: "result", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "renounceOwnership",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "requestOwnershipHandover",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "from", internalType: "address", type: "address" },
+			{ name: "to", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+		],
+		name: "safeTransferFrom",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "from", internalType: "address", type: "address" },
+			{ name: "to", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+			{ name: "data", internalType: "bytes", type: "bytes" },
+		],
+		name: "safeTransferFrom",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "operator", internalType: "address", type: "address" },
+			{ name: "isApproved", internalType: "bool", type: "bool" },
+		],
+		name: "setApprovalForAll",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "newContractURI", internalType: "string", type: "string" },
+		],
+		name: "setContractURI",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "newName", internalType: "string", type: "string" }],
+		name: "setStoreName",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "interfaceId", internalType: "bytes4", type: "bytes4" }],
+		name: "supportsInterface",
+		outputs: [{ name: "result", internalType: "bool", type: "bool" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "symbol",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "id", internalType: "uint256", type: "uint256" }],
+		name: "tokenURI",
+		outputs: [{ name: "", internalType: "string", type: "string" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "totalSupply",
+		outputs: [{ name: "", internalType: "uint256", type: "uint256" }],
+		stateMutability: "view",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "from", internalType: "address", type: "address" },
+			{ name: "to", internalType: "address", type: "address" },
+			{ name: "id", internalType: "uint256", type: "uint256" },
+		],
+		name: "transferFrom",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [{ name: "newOwner", internalType: "address", type: "address" }],
+		name: "transferOwnership",
+		outputs: [],
+		stateMutability: "payable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "id", internalType: "uint256", type: "uint256" },
+			{
+				name: "listing",
+				internalType: "struct Store.Listing",
+				type: "tuple",
+				components: [
+					{ name: "price", internalType: "uint256", type: "uint256" },
+					{ name: "currency", internalType: "address", type: "address" },
+					{
+						name: "status",
+						internalType: "enum Store.ListingStatus",
+						type: "uint8",
+					},
+					{ name: "createdAt", internalType: "uint256", type: "uint256" },
+					{ name: "name", internalType: "string", type: "string" },
+					{ name: "description", internalType: "string", type: "string" },
+					{ name: "images", internalType: "string[]", type: "string[]" },
+					{ name: "videos", internalType: "string[]", type: "string[]" },
+				],
+			},
+		],
+		name: "update",
+		outputs: [],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "owner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "account",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{ name: "id", internalType: "uint256", type: "uint256", indexed: true },
+		],
+		name: "Approval",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "owner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "operator",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "isApproved",
+				internalType: "bool",
+				type: "bool",
+				indexed: false,
+			},
+		],
+		name: "ApprovalForAll",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "version",
+				internalType: "uint64",
+				type: "uint64",
+				indexed: false,
+			},
+		],
+		name: "Initialized",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "_tokenId",
+				internalType: "uint256",
+				type: "uint256",
+				indexed: false,
+			},
+		],
+		name: "MetadataUpdate",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "pendingOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+		],
+		name: "OwnershipHandoverCanceled",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "pendingOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+		],
+		name: "OwnershipHandoverRequested",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "oldOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "newOwner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+		],
+		name: "OwnershipTransferred",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{ name: "from", internalType: "address", type: "address", indexed: true },
+			{ name: "to", internalType: "address", type: "address", indexed: true },
+			{ name: "id", internalType: "uint256", type: "uint256", indexed: true },
+		],
+		name: "Transfer",
+	},
+	{ type: "error", inputs: [], name: "AccountBalanceOverflow" },
+	{ type: "error", inputs: [], name: "AlreadyInitialized" },
+	{ type: "error", inputs: [], name: "BalanceQueryForZeroAddress" },
+	{ type: "error", inputs: [], name: "InvalidInitialization" },
+	{ type: "error", inputs: [], name: "NewOwnerIsZeroAddress" },
+	{ type: "error", inputs: [], name: "NoHandoverRequest" },
+	{ type: "error", inputs: [], name: "NotInitializing" },
+	{ type: "error", inputs: [], name: "NotOwnerNorApproved" },
+	{ type: "error", inputs: [], name: "TokenAlreadyExists" },
+	{ type: "error", inputs: [], name: "TokenDoesNotExist" },
+	{ type: "error", inputs: [], name: "TransferFromIncorrectOwner" },
+	{ type: "error", inputs: [], name: "TransferToNonERC721ReceiverImplementer" },
+	{ type: "error", inputs: [], name: "TransferToZeroAddress" },
+	{ type: "error", inputs: [], name: "Unauthorized" },
+] as const;
+
+export const storeAddress =
+	"0x1F70B33FBb2b0da17A741a94ddaA20d267ad9F05" as const;
+
+export const storeConfig = { address: storeAddress, abi: storeAbi } as const;
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// StoreFactory
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const storeFactoryAbi = [
+	{
+		type: "constructor",
+		inputs: [
+			{
+				name: "_storeImplementation",
+				internalType: "address",
+				type: "address",
+			},
+		],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [
+			{ name: "owner", internalType: "address", type: "address" },
+			{ name: "salt", internalType: "bytes32", type: "bytes32" },
+		],
+		name: "createStore",
+		outputs: [{ name: "store", internalType: "address", type: "address" }],
+		stateMutability: "nonpayable",
+	},
+	{
+		type: "function",
+		inputs: [],
+		name: "implementation",
+		outputs: [{ name: "", internalType: "address", type: "address" }],
+		stateMutability: "view",
+	},
+	{
+		type: "event",
+		anonymous: false,
+		inputs: [
+			{
+				name: "store",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{
+				name: "owner",
+				internalType: "address",
+				type: "address",
+				indexed: true,
+			},
+			{ name: "salt", internalType: "bytes32", type: "bytes32", indexed: true },
+		],
+		name: "StoreCreated",
+	},
+	{ type: "error", inputs: [], name: "StoreAlreadyExists" },
+] as const;
+
+export const storeFactoryAddress =
+	"0xE8864fA859Ba92A79097ABeAC1fBB6D6DE1A2c22" as const;
+
+export const storeFactoryConfig = {
+	address: storeFactoryAddress,
+	abi: storeFactoryAbi,
+} as const;
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // React
@@ -283,276 +1129,1243 @@ export const iMulticall3Abi = [
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link counterAbi}__
  */
 export const useReadCounter = /*#__PURE__*/ createUseReadContract({
-  abi: counterAbi,
-})
+	abi: counterAbi,
+});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link counterAbi}__ and `functionName` set to `"number"`
  */
 export const useReadCounterNumber = /*#__PURE__*/ createUseReadContract({
-  abi: counterAbi,
-  functionName: 'number',
-})
+	abi: counterAbi,
+	functionName: "number",
+});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link counterAbi}__
  */
 export const useWriteCounter = /*#__PURE__*/ createUseWriteContract({
-  abi: counterAbi,
-})
+	abi: counterAbi,
+});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link counterAbi}__ and `functionName` set to `"increment"`
  */
 export const useWriteCounterIncrement = /*#__PURE__*/ createUseWriteContract({
-  abi: counterAbi,
-  functionName: 'increment',
-})
+	abi: counterAbi,
+	functionName: "increment",
+});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link counterAbi}__ and `functionName` set to `"setNumber"`
  */
 export const useWriteCounterSetNumber = /*#__PURE__*/ createUseWriteContract({
-  abi: counterAbi,
-  functionName: 'setNumber',
-})
+	abi: counterAbi,
+	functionName: "setNumber",
+});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link counterAbi}__
  */
 export const useSimulateCounter = /*#__PURE__*/ createUseSimulateContract({
-  abi: counterAbi,
-})
+	abi: counterAbi,
+});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link counterAbi}__ and `functionName` set to `"increment"`
  */
 export const useSimulateCounterIncrement =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: counterAbi,
-    functionName: 'increment',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: counterAbi,
+		functionName: "increment",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link counterAbi}__ and `functionName` set to `"setNumber"`
  */
 export const useSimulateCounterSetNumber =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: counterAbi,
-    functionName: 'setNumber',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: counterAbi,
+		functionName: "setNumber",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__
+ */
+export const useReadErc721 = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"balanceOf"`
+ */
+export const useReadErc721BalanceOf = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+	functionName: "balanceOf",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"getApproved"`
+ */
+export const useReadErc721GetApproved = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+	functionName: "getApproved",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"isApprovedForAll"`
+ */
+export const useReadErc721IsApprovedForAll =
+	/*#__PURE__*/ createUseReadContract({
+		abi: erc721Abi,
+		functionName: "isApprovedForAll",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"name"`
+ */
+export const useReadErc721Name = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+	functionName: "name",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"ownerOf"`
+ */
+export const useReadErc721OwnerOf = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+	functionName: "ownerOf",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"supportsInterface"`
+ */
+export const useReadErc721SupportsInterface =
+	/*#__PURE__*/ createUseReadContract({
+		abi: erc721Abi,
+		functionName: "supportsInterface",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"symbol"`
+ */
+export const useReadErc721Symbol = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+	functionName: "symbol",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"tokenURI"`
+ */
+export const useReadErc721TokenUri = /*#__PURE__*/ createUseReadContract({
+	abi: erc721Abi,
+	functionName: "tokenURI",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link erc721Abi}__
+ */
+export const useWriteErc721 = /*#__PURE__*/ createUseWriteContract({
+	abi: erc721Abi,
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"approve"`
+ */
+export const useWriteErc721Approve = /*#__PURE__*/ createUseWriteContract({
+	abi: erc721Abi,
+	functionName: "approve",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"safeTransferFrom"`
+ */
+export const useWriteErc721SafeTransferFrom =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: erc721Abi,
+		functionName: "safeTransferFrom",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"setApprovalForAll"`
+ */
+export const useWriteErc721SetApprovalForAll =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: erc721Abi,
+		functionName: "setApprovalForAll",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"transferFrom"`
+ */
+export const useWriteErc721TransferFrom = /*#__PURE__*/ createUseWriteContract({
+	abi: erc721Abi,
+	functionName: "transferFrom",
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link erc721Abi}__
+ */
+export const useSimulateErc721 = /*#__PURE__*/ createUseSimulateContract({
+	abi: erc721Abi,
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"approve"`
+ */
+export const useSimulateErc721Approve = /*#__PURE__*/ createUseSimulateContract(
+	{ abi: erc721Abi, functionName: "approve" },
+);
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"safeTransferFrom"`
+ */
+export const useSimulateErc721SafeTransferFrom =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: erc721Abi,
+		functionName: "safeTransferFrom",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"setApprovalForAll"`
+ */
+export const useSimulateErc721SetApprovalForAll =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: erc721Abi,
+		functionName: "setApprovalForAll",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link erc721Abi}__ and `functionName` set to `"transferFrom"`
+ */
+export const useSimulateErc721TransferFrom =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: erc721Abi,
+		functionName: "transferFrom",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link erc721Abi}__
+ */
+export const useWatchErc721Event = /*#__PURE__*/ createUseWatchContractEvent({
+	abi: erc721Abi,
+});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link erc721Abi}__ and `eventName` set to `"Approval"`
+ */
+export const useWatchErc721ApprovalEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: erc721Abi,
+		eventName: "Approval",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link erc721Abi}__ and `eventName` set to `"ApprovalForAll"`
+ */
+export const useWatchErc721ApprovalForAllEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: erc721Abi,
+		eventName: "ApprovalForAll",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link erc721Abi}__ and `eventName` set to `"Transfer"`
+ */
+export const useWatchErc721TransferEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: erc721Abi,
+		eventName: "Transfer",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__
  */
 export const useReadIMulticall3 = /*#__PURE__*/ createUseReadContract({
-  abi: iMulticall3Abi,
-})
+	abi: iMulticall3Abi,
+});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getBasefee"`
  */
 export const useReadIMulticall3GetBasefee = /*#__PURE__*/ createUseReadContract(
-  { abi: iMulticall3Abi, functionName: 'getBasefee' },
-)
+	{ abi: iMulticall3Abi, functionName: "getBasefee" },
+);
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getBlockHash"`
  */
 export const useReadIMulticall3GetBlockHash =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getBlockHash',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getBlockHash",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getBlockNumber"`
  */
 export const useReadIMulticall3GetBlockNumber =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getBlockNumber',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getBlockNumber",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getChainId"`
  */
 export const useReadIMulticall3GetChainId = /*#__PURE__*/ createUseReadContract(
-  { abi: iMulticall3Abi, functionName: 'getChainId' },
-)
+	{ abi: iMulticall3Abi, functionName: "getChainId" },
+);
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getCurrentBlockCoinbase"`
  */
 export const useReadIMulticall3GetCurrentBlockCoinbase =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getCurrentBlockCoinbase',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getCurrentBlockCoinbase",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getCurrentBlockDifficulty"`
  */
 export const useReadIMulticall3GetCurrentBlockDifficulty =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getCurrentBlockDifficulty',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getCurrentBlockDifficulty",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getCurrentBlockGasLimit"`
  */
 export const useReadIMulticall3GetCurrentBlockGasLimit =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getCurrentBlockGasLimit',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getCurrentBlockGasLimit",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getCurrentBlockTimestamp"`
  */
 export const useReadIMulticall3GetCurrentBlockTimestamp =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getCurrentBlockTimestamp',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getCurrentBlockTimestamp",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getEthBalance"`
  */
 export const useReadIMulticall3GetEthBalance =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getEthBalance',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getEthBalance",
+	});
 
 /**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"getLastBlockHash"`
  */
 export const useReadIMulticall3GetLastBlockHash =
-  /*#__PURE__*/ createUseReadContract({
-    abi: iMulticall3Abi,
-    functionName: 'getLastBlockHash',
-  })
+	/*#__PURE__*/ createUseReadContract({
+		abi: iMulticall3Abi,
+		functionName: "getLastBlockHash",
+	});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__
  */
 export const useWriteIMulticall3 = /*#__PURE__*/ createUseWriteContract({
-  abi: iMulticall3Abi,
-})
+	abi: iMulticall3Abi,
+});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"aggregate"`
  */
 export const useWriteIMulticall3Aggregate =
-  /*#__PURE__*/ createUseWriteContract({
-    abi: iMulticall3Abi,
-    functionName: 'aggregate',
-  })
+	/*#__PURE__*/ createUseWriteContract({
+		abi: iMulticall3Abi,
+		functionName: "aggregate",
+	});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"aggregate3"`
  */
 export const useWriteIMulticall3Aggregate3 =
-  /*#__PURE__*/ createUseWriteContract({
-    abi: iMulticall3Abi,
-    functionName: 'aggregate3',
-  })
+	/*#__PURE__*/ createUseWriteContract({
+		abi: iMulticall3Abi,
+		functionName: "aggregate3",
+	});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"aggregate3Value"`
  */
 export const useWriteIMulticall3Aggregate3Value =
-  /*#__PURE__*/ createUseWriteContract({
-    abi: iMulticall3Abi,
-    functionName: 'aggregate3Value',
-  })
+	/*#__PURE__*/ createUseWriteContract({
+		abi: iMulticall3Abi,
+		functionName: "aggregate3Value",
+	});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"blockAndAggregate"`
  */
 export const useWriteIMulticall3BlockAndAggregate =
-  /*#__PURE__*/ createUseWriteContract({
-    abi: iMulticall3Abi,
-    functionName: 'blockAndAggregate',
-  })
+	/*#__PURE__*/ createUseWriteContract({
+		abi: iMulticall3Abi,
+		functionName: "blockAndAggregate",
+	});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"tryAggregate"`
  */
 export const useWriteIMulticall3TryAggregate =
-  /*#__PURE__*/ createUseWriteContract({
-    abi: iMulticall3Abi,
-    functionName: 'tryAggregate',
-  })
+	/*#__PURE__*/ createUseWriteContract({
+		abi: iMulticall3Abi,
+		functionName: "tryAggregate",
+	});
 
 /**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"tryBlockAndAggregate"`
  */
 export const useWriteIMulticall3TryBlockAndAggregate =
-  /*#__PURE__*/ createUseWriteContract({
-    abi: iMulticall3Abi,
-    functionName: 'tryBlockAndAggregate',
-  })
+	/*#__PURE__*/ createUseWriteContract({
+		abi: iMulticall3Abi,
+		functionName: "tryBlockAndAggregate",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__
  */
 export const useSimulateIMulticall3 = /*#__PURE__*/ createUseSimulateContract({
-  abi: iMulticall3Abi,
-})
+	abi: iMulticall3Abi,
+});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"aggregate"`
  */
 export const useSimulateIMulticall3Aggregate =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: iMulticall3Abi,
-    functionName: 'aggregate',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iMulticall3Abi,
+		functionName: "aggregate",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"aggregate3"`
  */
 export const useSimulateIMulticall3Aggregate3 =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: iMulticall3Abi,
-    functionName: 'aggregate3',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iMulticall3Abi,
+		functionName: "aggregate3",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"aggregate3Value"`
  */
 export const useSimulateIMulticall3Aggregate3Value =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: iMulticall3Abi,
-    functionName: 'aggregate3Value',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iMulticall3Abi,
+		functionName: "aggregate3Value",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"blockAndAggregate"`
  */
 export const useSimulateIMulticall3BlockAndAggregate =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: iMulticall3Abi,
-    functionName: 'blockAndAggregate',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iMulticall3Abi,
+		functionName: "blockAndAggregate",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"tryAggregate"`
  */
 export const useSimulateIMulticall3TryAggregate =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: iMulticall3Abi,
-    functionName: 'tryAggregate',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iMulticall3Abi,
+		functionName: "tryAggregate",
+	});
 
 /**
  * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iMulticall3Abi}__ and `functionName` set to `"tryBlockAndAggregate"`
  */
 export const useSimulateIMulticall3TryBlockAndAggregate =
-  /*#__PURE__*/ createUseSimulateContract({
-    abi: iMulticall3Abi,
-    functionName: 'tryBlockAndAggregate',
-  })
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iMulticall3Abi,
+		functionName: "tryBlockAndAggregate",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iStoreAbi}__
+ */
+export const useWriteIStore = /*#__PURE__*/ createUseWriteContract({
+	abi: iStoreAbi,
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link iStoreAbi}__ and `functionName` set to `"initialize"`
+ */
+export const useWriteIStoreInitialize = /*#__PURE__*/ createUseWriteContract({
+	abi: iStoreAbi,
+	functionName: "initialize",
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iStoreAbi}__
+ */
+export const useSimulateIStore = /*#__PURE__*/ createUseSimulateContract({
+	abi: iStoreAbi,
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link iStoreAbi}__ and `functionName` set to `"initialize"`
+ */
+export const useSimulateIStoreInitialize =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: iStoreAbi,
+		functionName: "initialize",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link initializableAbi}__
+ */
+export const useWatchInitializableEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({ abi: initializableAbi });
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link initializableAbi}__ and `eventName` set to `"Initialized"`
+ */
+export const useWatchInitializableInitializedEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: initializableAbi,
+		eventName: "Initialized",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link ownableAbi}__
+ */
+export const useReadOwnable = /*#__PURE__*/ createUseReadContract({
+	abi: ownableAbi,
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"owner"`
+ */
+export const useReadOwnableOwner = /*#__PURE__*/ createUseReadContract({
+	abi: ownableAbi,
+	functionName: "owner",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"ownershipHandoverExpiresAt"`
+ */
+export const useReadOwnableOwnershipHandoverExpiresAt =
+	/*#__PURE__*/ createUseReadContract({
+		abi: ownableAbi,
+		functionName: "ownershipHandoverExpiresAt",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link ownableAbi}__
+ */
+export const useWriteOwnable = /*#__PURE__*/ createUseWriteContract({
+	abi: ownableAbi,
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"cancelOwnershipHandover"`
+ */
+export const useWriteOwnableCancelOwnershipHandover =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: ownableAbi,
+		functionName: "cancelOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"completeOwnershipHandover"`
+ */
+export const useWriteOwnableCompleteOwnershipHandover =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: ownableAbi,
+		functionName: "completeOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"renounceOwnership"`
+ */
+export const useWriteOwnableRenounceOwnership =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: ownableAbi,
+		functionName: "renounceOwnership",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"requestOwnershipHandover"`
+ */
+export const useWriteOwnableRequestOwnershipHandover =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: ownableAbi,
+		functionName: "requestOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"transferOwnership"`
+ */
+export const useWriteOwnableTransferOwnership =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: ownableAbi,
+		functionName: "transferOwnership",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link ownableAbi}__
+ */
+export const useSimulateOwnable = /*#__PURE__*/ createUseSimulateContract({
+	abi: ownableAbi,
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"cancelOwnershipHandover"`
+ */
+export const useSimulateOwnableCancelOwnershipHandover =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: ownableAbi,
+		functionName: "cancelOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"completeOwnershipHandover"`
+ */
+export const useSimulateOwnableCompleteOwnershipHandover =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: ownableAbi,
+		functionName: "completeOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"renounceOwnership"`
+ */
+export const useSimulateOwnableRenounceOwnership =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: ownableAbi,
+		functionName: "renounceOwnership",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"requestOwnershipHandover"`
+ */
+export const useSimulateOwnableRequestOwnershipHandover =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: ownableAbi,
+		functionName: "requestOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link ownableAbi}__ and `functionName` set to `"transferOwnership"`
+ */
+export const useSimulateOwnableTransferOwnership =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: ownableAbi,
+		functionName: "transferOwnership",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link ownableAbi}__
+ */
+export const useWatchOwnableEvent = /*#__PURE__*/ createUseWatchContractEvent({
+	abi: ownableAbi,
+});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link ownableAbi}__ and `eventName` set to `"OwnershipHandoverCanceled"`
+ */
+export const useWatchOwnableOwnershipHandoverCanceledEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: ownableAbi,
+		eventName: "OwnershipHandoverCanceled",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link ownableAbi}__ and `eventName` set to `"OwnershipHandoverRequested"`
+ */
+export const useWatchOwnableOwnershipHandoverRequestedEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: ownableAbi,
+		eventName: "OwnershipHandoverRequested",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link ownableAbi}__ and `eventName` set to `"OwnershipTransferred"`
+ */
+export const useWatchOwnableOwnershipTransferredEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: ownableAbi,
+		eventName: "OwnershipTransferred",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__
+ */
+export const useReadStore = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"balanceOf"`
+ */
+export const useReadStoreBalanceOf = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "balanceOf",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"contractURI"`
+ */
+export const useReadStoreContractUri = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "contractURI",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"getApproved"`
+ */
+export const useReadStoreGetApproved = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "getApproved",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"isApprovedForAll"`
+ */
+export const useReadStoreIsApprovedForAll = /*#__PURE__*/ createUseReadContract(
+	{ abi: storeAbi, address: storeAddress, functionName: "isApprovedForAll" },
+);
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"listings"`
+ */
+export const useReadStoreListings = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "listings",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"name"`
+ */
+export const useReadStoreName = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "name",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"owner"`
+ */
+export const useReadStoreOwner = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "owner",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"ownerOf"`
+ */
+export const useReadStoreOwnerOf = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "ownerOf",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"ownershipHandoverExpiresAt"`
+ */
+export const useReadStoreOwnershipHandoverExpiresAt =
+	/*#__PURE__*/ createUseReadContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "ownershipHandoverExpiresAt",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"supportsInterface"`
+ */
+export const useReadStoreSupportsInterface =
+	/*#__PURE__*/ createUseReadContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "supportsInterface",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"symbol"`
+ */
+export const useReadStoreSymbol = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "symbol",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"tokenURI"`
+ */
+export const useReadStoreTokenUri = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "tokenURI",
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"totalSupply"`
+ */
+export const useReadStoreTotalSupply = /*#__PURE__*/ createUseReadContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "totalSupply",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__
+ */
+export const useWriteStore = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"approve"`
+ */
+export const useWriteStoreApprove = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "approve",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"cancelOwnershipHandover"`
+ */
+export const useWriteStoreCancelOwnershipHandover =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "cancelOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"completeOwnershipHandover"`
+ */
+export const useWriteStoreCompleteOwnershipHandover =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "completeOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"create"`
+ */
+export const useWriteStoreCreate = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "create",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"initialize"`
+ */
+export const useWriteStoreInitialize = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "initialize",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"renounceOwnership"`
+ */
+export const useWriteStoreRenounceOwnership =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "renounceOwnership",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"requestOwnershipHandover"`
+ */
+export const useWriteStoreRequestOwnershipHandover =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "requestOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"safeTransferFrom"`
+ */
+export const useWriteStoreSafeTransferFrom =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "safeTransferFrom",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"setApprovalForAll"`
+ */
+export const useWriteStoreSetApprovalForAll =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "setApprovalForAll",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"setContractURI"`
+ */
+export const useWriteStoreSetContractUri = /*#__PURE__*/ createUseWriteContract(
+	{ abi: storeAbi, address: storeAddress, functionName: "setContractURI" },
+);
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"setStoreName"`
+ */
+export const useWriteStoreSetStoreName = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "setStoreName",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"transferFrom"`
+ */
+export const useWriteStoreTransferFrom = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "transferFrom",
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"transferOwnership"`
+ */
+export const useWriteStoreTransferOwnership =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "transferOwnership",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"update"`
+ */
+export const useWriteStoreUpdate = /*#__PURE__*/ createUseWriteContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "update",
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__
+ */
+export const useSimulateStore = /*#__PURE__*/ createUseSimulateContract({
+	abi: storeAbi,
+	address: storeAddress,
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"approve"`
+ */
+export const useSimulateStoreApprove = /*#__PURE__*/ createUseSimulateContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "approve",
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"cancelOwnershipHandover"`
+ */
+export const useSimulateStoreCancelOwnershipHandover =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "cancelOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"completeOwnershipHandover"`
+ */
+export const useSimulateStoreCompleteOwnershipHandover =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "completeOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"create"`
+ */
+export const useSimulateStoreCreate = /*#__PURE__*/ createUseSimulateContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "create",
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"initialize"`
+ */
+export const useSimulateStoreInitialize =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "initialize",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"renounceOwnership"`
+ */
+export const useSimulateStoreRenounceOwnership =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "renounceOwnership",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"requestOwnershipHandover"`
+ */
+export const useSimulateStoreRequestOwnershipHandover =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "requestOwnershipHandover",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"safeTransferFrom"`
+ */
+export const useSimulateStoreSafeTransferFrom =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "safeTransferFrom",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"setApprovalForAll"`
+ */
+export const useSimulateStoreSetApprovalForAll =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "setApprovalForAll",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"setContractURI"`
+ */
+export const useSimulateStoreSetContractUri =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "setContractURI",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"setStoreName"`
+ */
+export const useSimulateStoreSetStoreName =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "setStoreName",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"transferFrom"`
+ */
+export const useSimulateStoreTransferFrom =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "transferFrom",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"transferOwnership"`
+ */
+export const useSimulateStoreTransferOwnership =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeAbi,
+		address: storeAddress,
+		functionName: "transferOwnership",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"update"`
+ */
+export const useSimulateStoreUpdate = /*#__PURE__*/ createUseSimulateContract({
+	abi: storeAbi,
+	address: storeAddress,
+	functionName: "update",
+});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__
+ */
+export const useWatchStoreEvent = /*#__PURE__*/ createUseWatchContractEvent({
+	abi: storeAbi,
+	address: storeAddress,
+});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"Approval"`
+ */
+export const useWatchStoreApprovalEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "Approval",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"ApprovalForAll"`
+ */
+export const useWatchStoreApprovalForAllEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "ApprovalForAll",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"Initialized"`
+ */
+export const useWatchStoreInitializedEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "Initialized",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"MetadataUpdate"`
+ */
+export const useWatchStoreMetadataUpdateEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "MetadataUpdate",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"OwnershipHandoverCanceled"`
+ */
+export const useWatchStoreOwnershipHandoverCanceledEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "OwnershipHandoverCanceled",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"OwnershipHandoverRequested"`
+ */
+export const useWatchStoreOwnershipHandoverRequestedEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "OwnershipHandoverRequested",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"OwnershipTransferred"`
+ */
+export const useWatchStoreOwnershipTransferredEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "OwnershipTransferred",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeAbi}__ and `eventName` set to `"Transfer"`
+ */
+export const useWatchStoreTransferEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeAbi,
+		address: storeAddress,
+		eventName: "Transfer",
+	});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeFactoryAbi}__
+ */
+export const useReadStoreFactory = /*#__PURE__*/ createUseReadContract({
+	abi: storeFactoryAbi,
+	address: storeFactoryAddress,
+});
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeFactoryAbi}__ and `functionName` set to `"implementation"`
+ */
+export const useReadStoreFactoryImplementation =
+	/*#__PURE__*/ createUseReadContract({
+		abi: storeFactoryAbi,
+		address: storeFactoryAddress,
+		functionName: "implementation",
+	});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeFactoryAbi}__
+ */
+export const useWriteStoreFactory = /*#__PURE__*/ createUseWriteContract({
+	abi: storeFactoryAbi,
+	address: storeFactoryAddress,
+});
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeFactoryAbi}__ and `functionName` set to `"createStore"`
+ */
+export const useWriteStoreFactoryCreateStore =
+	/*#__PURE__*/ createUseWriteContract({
+		abi: storeFactoryAbi,
+		address: storeFactoryAddress,
+		functionName: "createStore",
+	});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeFactoryAbi}__
+ */
+export const useSimulateStoreFactory = /*#__PURE__*/ createUseSimulateContract({
+	abi: storeFactoryAbi,
+	address: storeFactoryAddress,
+});
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link storeFactoryAbi}__ and `functionName` set to `"createStore"`
+ */
+export const useSimulateStoreFactoryCreateStore =
+	/*#__PURE__*/ createUseSimulateContract({
+		abi: storeFactoryAbi,
+		address: storeFactoryAddress,
+		functionName: "createStore",
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeFactoryAbi}__
+ */
+export const useWatchStoreFactoryEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeFactoryAbi,
+		address: storeFactoryAddress,
+	});
+
+/**
+ * Wraps __{@link useWatchContractEvent}__ with `abi` set to __{@link storeFactoryAbi}__ and `eventName` set to `"StoreCreated"`
+ */
+export const useWatchStoreFactoryStoreCreatedEvent =
+	/*#__PURE__*/ createUseWatchContractEvent({
+		abi: storeFactoryAbi,
+		address: storeFactoryAddress,
+		eventName: "StoreCreated",
+	});
