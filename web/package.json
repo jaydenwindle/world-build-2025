@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.17",
-    "@splidejs/react-splide": "^0.7.12",
     "@types/leaflet": "^1.9.20",
     "@types/ngeohash": "^0.6.8",
     "@worldcoin/mini-apps-ui-kit-react": "^1.0.2",
@@ -33,6 +32,7 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.63.0",
     "react-leaflet": "^5.0.0",
+    "react-splide-ts": "^0.7.14",
     "tailwind-merge": "^3.2.0",
     "viem": "2.23.5",
     "zod": "^4.1.11"

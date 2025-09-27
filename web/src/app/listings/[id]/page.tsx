@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { NavArrowLeft, NavArrowRight, ChatBubbleEmpty, CheckCircleSolid, UserBadgeCheck, StarSolid, ShareIos, Bookmark } from 'iconoir-react';
 import { Button, Chip, Input, Token, TopBar, Typography } from '@worldcoin/mini-apps-ui-kit-react';
 import { Page } from '@/components/PageLayout';
-import { Splide, SplideSlide } from '@splidejs/react-splide';
+import { Splide, SplideSlide } from 'react-splide-ts';
 import GLightbox from 'glightbox';
 import { Shield, Star } from 'iconoir-react/regular';
 import { GeohashMap } from '@/components/GeohashMap';
@@ -37,7 +37,7 @@ const mockListing: ListingData = {
   geohash: 'dr5regw'
 };
 
-export default function ListingDetails({ params }: ListingDetailsProps) {
+export default function ListingDetails() {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   const listing = mockListing; // In real app, fetch based on params.id
@@ -55,7 +55,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 
   const handleChatClick = () => {
     // Handle chat functionality
-    console.log('Chat clicked for listing:', params.id);
+    // console.log('Chat clicked for listing:', params.id);
   };
 
   const truncateDescription = (text: string, limit: number = 150) => {

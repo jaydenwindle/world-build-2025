@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Splide, SplideSlide } from '@splidejs/react-splide';
+import { Splide, SplideSlide } from 'react-splide-ts';
 import GLightbox from 'glightbox';
 import { PlaySolid } from 'iconoir-react';
 import { MediaItem } from '@/utils/mediaUtils';
@@ -47,10 +47,10 @@ export function MediaSlider({ mediaItems, className = '', showArrows = false }: 
           <SplideSlide key={item.id}>
             {item.type === 'photo' ? (
               <a href={item.url} data-glightbox="type: image">
-                <img 
-                  src={item.url} 
-                  alt={`Media ${index + 1}`} 
-                  className="w-full h-auto cursor-pointer aspect-square object-cover" 
+                <img
+                  src={item.url}
+                  alt={`Media ${index + 1}`}
+                  className="w-full h-auto cursor-pointer aspect-square object-cover"
                 />
               </a>
             ) : (
@@ -78,8 +78,8 @@ export function MediaSlider({ mediaItems, className = '', showArrows = false }: 
                     <div className="w-full h-full bg-gray-800 flex items-center justify-center relative">
                       {item.thumbnail ? (
                         <>
-                          <img 
-                            src={item.thumbnail} 
+                          <img
+                            src={item.thumbnail}
                             alt={`Video ${index + 1} thumbnail`}
                             className="w-full h-full object-cover"
                           />
