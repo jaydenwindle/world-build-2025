@@ -4,19 +4,27 @@ pragma solidity ^0.8.13;
 import {Script, console} from "forge-std/Script.sol";
 import {Store} from "../src/Store.sol";
 import {StoreFactory} from "../src/StoreFactory.sol";
+import {MulticallerWithSender} from "multicaller/MulticallerWithSender.sol";
 
 contract DeployScript is Script {
     Store public storeImplementation;
     StoreFactory public storeFactory;
+    MulticallerWithSender public multicaller;
 
     function setUp() public {}
 
     function run() public {
         vm.startBroadcast();
 
+        multicaller = new MulticallerWithSender();
+        console.log("Multicaller deployed at:", address(multicaller));
+
         // Deploy Store implementation contract
-        storeImplementation = new Store();
-        console.log("Store implementation deployed at:", address(storeImplementation));
+        storeImplementation = new Store(address(multicaller));
+        console.log(
+            "Store implementation deployed at:",
+            address(storeImplementation)
+        );
 
         // Deploy StoreFactory with Store implementation address
         storeFactory = new StoreFactory(address(storeImplementation));
@@ -25,3 +33,4 @@ contract DeployScript is Script {
         vm.stopBroadcast();
     }
 }
+

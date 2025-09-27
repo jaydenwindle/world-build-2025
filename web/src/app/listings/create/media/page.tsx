@@ -41,7 +41,10 @@ export default function CreateListing() {
 			let audioEnabled = false;
 			try {
 				const payload = await MiniKit.commandsAsync.getPermissions();
-				if (payload?.finalPayload.status === "success") {
+				if (
+					payload?.finalPayload.status === "success" &&
+					payload.finalPayload.permissions.microphone === true
+				) {
 					audioEnabled = true;
 					console.log("Microphone permission granted");
 				} else {
@@ -367,7 +370,7 @@ export default function CreateListing() {
 	useEffect(() => {
 		startCamera();
 		return () => stopCamera();
-	}, [startCamera, stopCamera]);
+	}, []);
 
 	return (
 		<Page>

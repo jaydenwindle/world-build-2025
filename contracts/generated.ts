@@ -490,6 +490,36 @@ export const libStringAbi = [
 ] as const
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// MulticallerWithSender
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const multicallerWithSenderAbi = [
+  { type: 'constructor', inputs: [], stateMutability: 'payable' },
+  { type: 'receive', stateMutability: 'payable' },
+  {
+    type: 'function',
+    inputs: [
+      { name: 'targets', internalType: 'address[]', type: 'address[]' },
+      { name: 'data', internalType: 'bytes[]', type: 'bytes[]' },
+      { name: 'values', internalType: 'uint256[]', type: 'uint256[]' },
+    ],
+    name: 'aggregateWithSender',
+    outputs: [{ name: '', internalType: 'bytes[]', type: 'bytes[]' }],
+    stateMutability: 'payable',
+  },
+  { type: 'error', inputs: [], name: 'ArrayLengthsMismatch' },
+  { type: 'error', inputs: [], name: 'Reentrancy' },
+] as const
+
+export const multicallerWithSenderAddress =
+  '0xEfBafCEae9cb3404f79dD470f7e0ef0a8994e990' as const
+
+export const multicallerWithSenderConfig = {
+  address: multicallerWithSenderAddress,
+  abi: multicallerWithSenderAbi,
+} as const
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Ownable
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -603,7 +633,13 @@ export const ownableAbi = [
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 export const storeAbi = [
-  { type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
+  {
+    type: 'constructor',
+    inputs: [
+      { name: '_multicaller', internalType: 'address', type: 'address' },
+    ],
+    stateMutability: 'nonpayable',
+  },
   {
     type: 'function',
     inputs: [
@@ -883,6 +919,13 @@ export const storeAbi = [
     stateMutability: 'nonpayable',
   },
   {
+    type: 'function',
+    inputs: [],
+    name: 'version',
+    outputs: [{ name: '', internalType: 'string', type: 'string' }],
+    stateMutability: 'pure',
+  },
+  {
     type: 'event',
     anonymous: false,
     inputs: [
@@ -1025,7 +1068,7 @@ export const storeAbi = [
 ] as const
 
 export const storeAddress =
-  '0x1F70B33FBb2b0da17A741a94ddaA20d267ad9F05' as const
+  '0x0807Fe2FcB9eA84238Ba5b92B5d4BDEA54032493' as const
 
 export const storeConfig = { address: storeAddress, abi: storeAbi } as const
 
@@ -1073,6 +1116,13 @@ export const storeFactoryAbi = [
     stateMutability: 'view',
   },
   {
+    type: 'function',
+    inputs: [],
+    name: 'version',
+    outputs: [{ name: '', internalType: 'string', type: 'string' }],
+    stateMutability: 'pure',
+  },
+  {
     type: 'event',
     anonymous: false,
     inputs: [
@@ -1096,12 +1146,26 @@ export const storeFactoryAbi = [
 ] as const
 
 export const storeFactoryAddress =
-  '0x46c444FA4065d18Bb36F36a83C47f2e2Ad5Da58a' as const
+  '0x9268CDa7D76601F5F2EF6D0239ea783A1074938A' as const
 
 export const storeFactoryConfig = {
   address: storeFactoryAddress,
   abi: storeFactoryAbi,
 } as const
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Versioned
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const versionedAbi = [
+  {
+    type: 'function',
+    inputs: [],
+    name: 'version',
+    outputs: [{ name: '', internalType: 'string', type: 'string' }],
+    stateMutability: 'pure',
+  },
+] as const
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // React
@@ -1558,6 +1622,44 @@ export const useWatchInitializableInitializedEvent =
   })
 
 /**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link multicallerWithSenderAbi}__
+ */
+export const useWriteMulticallerWithSender =
+  /*#__PURE__*/ createUseWriteContract({
+    abi: multicallerWithSenderAbi,
+    address: multicallerWithSenderAddress,
+  })
+
+/**
+ * Wraps __{@link useWriteContract}__ with `abi` set to __{@link multicallerWithSenderAbi}__ and `functionName` set to `"aggregateWithSender"`
+ */
+export const useWriteMulticallerWithSenderAggregateWithSender =
+  /*#__PURE__*/ createUseWriteContract({
+    abi: multicallerWithSenderAbi,
+    address: multicallerWithSenderAddress,
+    functionName: 'aggregateWithSender',
+  })
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link multicallerWithSenderAbi}__
+ */
+export const useSimulateMulticallerWithSender =
+  /*#__PURE__*/ createUseSimulateContract({
+    abi: multicallerWithSenderAbi,
+    address: multicallerWithSenderAddress,
+  })
+
+/**
+ * Wraps __{@link useSimulateContract}__ with `abi` set to __{@link multicallerWithSenderAbi}__ and `functionName` set to `"aggregateWithSender"`
+ */
+export const useSimulateMulticallerWithSenderAggregateWithSender =
+  /*#__PURE__*/ createUseSimulateContract({
+    abi: multicallerWithSenderAbi,
+    address: multicallerWithSenderAddress,
+    functionName: 'aggregateWithSender',
+  })
+
+/**
  * Wraps __{@link useReadContract}__ with `abi` set to __{@link ownableAbi}__
  */
 export const useReadOwnable = /*#__PURE__*/ createUseReadContract({
@@ -1842,6 +1944,15 @@ export const useReadStoreTotalSupply = /*#__PURE__*/ createUseReadContract({
   abi: storeAbi,
   address: storeAddress,
   functionName: 'totalSupply',
+})
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeAbi}__ and `functionName` set to `"version"`
+ */
+export const useReadStoreVersion = /*#__PURE__*/ createUseReadContract({
+  abi: storeAbi,
+  address: storeAddress,
+  functionName: 'version',
 })
 
 /**
@@ -2245,6 +2356,15 @@ export const useReadStoreFactoryImplementation =
   })
 
 /**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link storeFactoryAbi}__ and `functionName` set to `"version"`
+ */
+export const useReadStoreFactoryVersion = /*#__PURE__*/ createUseReadContract({
+  abi: storeFactoryAbi,
+  address: storeFactoryAddress,
+  functionName: 'version',
+})
+
+/**
  * Wraps __{@link useWriteContract}__ with `abi` set to __{@link storeFactoryAbi}__
  */
 export const useWriteStoreFactory = /*#__PURE__*/ createUseWriteContract({
@@ -2298,3 +2418,18 @@ export const useWatchStoreFactoryStoreCreatedEvent =
     address: storeFactoryAddress,
     eventName: 'StoreCreated',
   })
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link versionedAbi}__
+ */
+export const useReadVersioned = /*#__PURE__*/ createUseReadContract({
+  abi: versionedAbi,
+})
+
+/**
+ * Wraps __{@link useReadContract}__ with `abi` set to __{@link versionedAbi}__ and `functionName` set to `"version"`
+ */
+export const useReadVersionedVersion = /*#__PURE__*/ createUseReadContract({
+  abi: versionedAbi,
+  functionName: 'version',
+})

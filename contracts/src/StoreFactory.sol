@@ -4,7 +4,9 @@ pragma solidity ^0.8.13;
 import "solady/utils/LibClone.sol";
 import "./IStore.sol";
 
-contract StoreFactory {
+import "./Versioned.sol";
+
+contract StoreFactory is Versioned {
     error StoreAlreadyExists();
 
     address public immutable implementation;

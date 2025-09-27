@@ -20,8 +20,27 @@ import {
 	TextArea,
 } from "@worldcoin/mini-apps-ui-kit-react";
 import { ArrowLeft, MapPin, MediaImagePlus, SparkSolid } from "iconoir-react";
+import { MiniKit } from "@worldcoin/minikit-js";
+import { useSession } from "next-auth/react";
 
-import { counterAbi, storeAbi } from "@openmarket/contracts";
+import {
+	storeAbi,
+	storeFactoryAbi,
+	storeFactoryAddress,
+	iMulticall3Abi,
+	multicallerWithSenderAddress,
+	multicallerWithSenderAbi,
+} from "@openmarket/contracts";
+import {
+	createPublicClient,
+	http,
+	encodeFunctionData,
+	parseEther,
+	zeroHash,
+	Hex,
+	zeroAddress,
+} from "viem";
+import { worldchain } from "viem/chains";
 
 interface FormData {
 	title: string;
@@ -51,6 +70,8 @@ export default function CreateListingDetails() {
 
 	const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
 	const [isGenerating, setIsGenerating] = useState(false);
+
+	const { data: session, status } = useSession();
 
 	const generateListingWithAI = async (mediaUrls: string[]) => {
 		if (mediaUrls.length === 0) return;
@@ -107,74 +128,100 @@ export default function CreateListingDetails() {
 	};
 
 	const onSubmit = async (data: FormData) => {
+		console.log("you rang?");
 		try {
+			// Create public client for worldchain
+			const publicClient = createPublicClient({
+				chain: worldchain,
+				transport: http(),
+			});
+
+			console.log("here", session?.user);
+
+			// Constant owner address and zero salt for demo
+			const OWNER_ADDRESS = session?.user.id as Hex | undefined;
+			const ZERO_SALT = zeroHash;
+
+			if (!OWNER_ADDRESS) return;
+
+			// Get store address from factory
+			const storeAddress = await publicClient.readContract({
+				address: storeFactoryAddress,
+				abi: storeFactoryAbi,
+				functionName: "getStoreAddress",
+				args: [OWNER_ADDRESS, ZERO_SALT],
+			});
+
+			// Check if store exists by checking code size
+			const code = await publicClient.getCode({ address: storeAddress });
+			const storeExists = code && code !== "0x";
+
 			// Get the IPFS URLs from localStorage (these are the original ipfs:// URLs)
 			const savedMedia = localStorage.getItem("listingMedia");
 			const originalMediaItems = savedMedia ? JSON.parse(savedMedia) : [];
 
-			// Create attributes for each media URL using ipfs:// URLs
-			const attachmentAttributes = originalMediaItems.map(
-				(item: MediaItem, index: number) => ({
-					trait_type: `Attachment #${index + 1} (${item.type})`,
-					value: item.url, // This should be ipfs:// URL from localStorage
-				}),
-			);
+			// Prepare listing data for contract
+			const photoUrls = originalMediaItems
+				.filter((item: MediaItem) => item.type === "photo")
+				.map((item: MediaItem) => item.url);
+			const videoUrls = originalMediaItems
+				.filter((item: MediaItem) => item.type === "video")
+				.map((item: MediaItem) => item.url);
 
-			// Use ipfs:// URLs for main image and animation
-			const firstPhotoIpfs = originalMediaItems.find(
-				(item: MediaItem) => item.type === "photo",
-			);
-			const firstVideoIpfs = originalMediaItems.find(
-				(item: MediaItem) => item.type === "video",
-			);
-
-			// Create NFT metadata in standard format
-			const nftMetadata = {
+			const listing = {
+				price: parseEther(data.price),
+				currency: zeroAddress,
+				status: 0, // Active
+				createdAt: BigInt(Math.floor(Date.now() / 1000)),
 				name: data.title,
 				description: data.description,
-				image: firstPhotoIpfs?.url || originalMediaItems[0]?.url,
-				...(firstVideoIpfs && { animation_url: firstVideoIpfs.url }),
-				external_url: window.location.origin,
-				attributes: [
-					{
-						trait_type: "Price",
-						value: data.price,
-					},
-					{
-						trait_type: "Currency",
-						value: data.currency,
-					},
-					{
-						trait_type: "Attachments",
-						value: mediaItems.length,
-					},
-					{
-						trait_type: "Created",
-						value: new Date().toISOString(),
-						display_type: "date",
-					},
-					...attachmentAttributes,
-				],
+				images: photoUrls,
+				videos: videoUrls,
 			};
 
-			// Upload metadata to IPFS using helper
-			const metadataBlob = new Blob([JSON.stringify(nftMetadata, null, 2)], {
-				type: "application/json",
-			});
-			const timestamp = Date.now();
-			const metadataFile = new File(
-				[metadataBlob],
-				`${timestamp}_metadata.json`,
-				{
-					type: "application/json",
-				},
-			);
+			if (storeExists) {
+				// Store exists, just create listing
+				console.log("Store exists, creating listing directly...");
 
-			const { cid, ipfsUrl } = await uploadToIPFS(metadataFile);
+				// This would require wallet connection and transaction signing
+				// For now, just log the action
+				console.log("Would call store.create() with:", {
+					address: storeAddress,
+					listing,
+				});
+			} else {
+				// Store doesn't exist, create multicall
+				console.log("Store doesn't exist, preparing multicall...");
 
-			console.log("Listing created with metadata IPFS URL:", ipfsUrl);
-			console.log("Metadata CID:", cid);
-			console.log("NFT Metadata:", nftMetadata);
+				const createStoreCall = encodeFunctionData({
+					abi: storeFactoryAbi,
+					functionName: "createStore",
+					args: [OWNER_ADDRESS, ZERO_SALT],
+				});
+				const createListingCall = encodeFunctionData({
+					abi: storeAbi,
+					functionName: "create",
+					args: [listing],
+				});
+
+				const { commandPayload, finalPayload } =
+					await MiniKit.commandsAsync.sendTransaction({
+						transaction: [
+							{
+								address: multicallerWithSenderAddress,
+								abi: multicallerWithSenderAbi,
+								functionName: "aggregateWithSender",
+								args: [
+									[storeFactoryAddress, storeAddress],
+									[createStoreCall, createListingCall],
+									[0, 0],
+								],
+							},
+						],
+					});
+
+				console.log(commandPayload, finalPayload);
+			}
 
 			// Clear saved media
 			localStorage.removeItem("listingMedia");

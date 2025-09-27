@@ -7,7 +7,11 @@ import "solady/utils/LibString.sol";
 import "solady/utils/Base64.sol";
 import "solady/utils/Initializable.sol";
 
-contract Store is ERC721, Ownable, Initializable {
+import "multicaller/LibMulticaller.sol";
+
+import "./Versioned.sol";
+
+contract Store is Versioned, Initializable, Ownable, ERC721 {
     enum ListingStatus {
         OPEN,
         PENDING,
@@ -27,6 +31,8 @@ contract Store is ERC721, Ownable, Initializable {
 
     event MetadataUpdate(uint256 _tokenId);
 
+    address immutable multicaller;
+
     mapping(uint256 => Listing) public listings;
 
     string private _name;
@@ -34,8 +40,10 @@ contract Store is ERC721, Ownable, Initializable {
 
     uint256 public totalSupply = 0;
 
-    constructor() {
+    constructor(address _multicaller) {
         _disableInitializers();
+
+        multicaller = _multicaller;
     }
 
     function initialize(address initialOwner) public initializer {
@@ -121,6 +129,11 @@ contract Store is ERC721, Ownable, Initializable {
                     Base64.encode(bytes(json))
                 )
             );
+    }
+
+    function _checkOwner() internal view virtual override {
+        address sender = LibMulticaller.resolve(multicaller);
+        if (sender != owner()) revert Unauthorized();
     }
 
     function _getStatusString(

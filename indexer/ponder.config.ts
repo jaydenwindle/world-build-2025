@@ -1,20 +1,39 @@
-import { createConfig } from "ponder";
+import { createConfig, factory } from "ponder";
 
-import { ExampleContractAbi } from "./abis/ExampleContractAbi";
+import {
+	storeAbi,
+	storeFactoryAddress,
+	storeFactoryAbi,
+} from "@openmarket/contracts";
+import { getAbiItem } from "viem";
 
 export default createConfig({
 	chains: {
-		mainnet: {
-			id: 1,
-			rpc: process.env.PONDER_RPC_URL_1!,
+		worldchain: {
+			id: 480,
+			rpc: process.env.PONDER_RPC_URL_480!,
 		},
 	},
 	contracts: {
-		ExampleContract: {
-			chain: "mainnet",
-			abi: ExampleContractAbi,
-			address: "0x0000000000000000000000000000000000000000",
-			startBlock: 1234567,
+		StoreFactory: {
+			chain: "worldchain",
+			address: storeFactoryAddress,
+			abi: storeFactoryAbi,
+			startBlock: 19829840,
+		},
+		Store: {
+			abi: storeAbi,
+			chain: "worldchain",
+			address: factory({
+				address: storeFactoryAddress,
+				// Event from the factory contract ABI which contains the child address.
+				event: getAbiItem({
+					abi: storeFactoryAbi,
+					name: "StoreCreated",
+				}),
+				parameter: "store",
+			}),
+			startBlock: 19829840,
 		},
 	},
 });

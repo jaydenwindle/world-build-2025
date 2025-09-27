@@ -10,6 +10,7 @@ import {
 } from "@worldcoin/mini-apps-ui-kit-react";
 import Link from "next/link";
 import { Search, FilterList } from "iconoir-react";
+import { useSession } from "next-auth/react";
 
 export default function Home() {
 	const mockListings = [
@@ -51,6 +52,8 @@ export default function Home() {
 		},
 	];
 
+	const { data: session, status } = useSession();
+
 	return (
 		<Page>
 			<Page.Header>
@@ -79,6 +82,7 @@ export default function Home() {
 				{/* Listings Grid */}
 				<div className="flex-1">
 					<div className="grid grid-cols-2 gap-2">
+						<pre>{JSON.stringify({ session, status })}</pre>
 						{mockListings.map((listing) => (
 							<Link
 								key={listing.id}

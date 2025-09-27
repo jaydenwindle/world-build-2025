@@ -8,8 +8,9 @@ export default {
 		foundry({
 			project: ".",
 			deployments: {
-				Store: "0x1F70B33FBb2b0da17A741a94ddaA20d267ad9F05",
-				StoreFactory: "0x46c444FA4065d18Bb36F36a83C47f2e2Ad5Da58a",
+				MulticallerWithSender: "0xEfBafCEae9cb3404f79dD470f7e0ef0a8994e990",
+				Store: "0x0807Fe2FcB9eA84238Ba5b92B5d4BDEA54032493",
+				StoreFactory: "0x9268CDa7D76601F5F2EF6D0239ea783A1074938A",
 			},
 		}),
 		react(),

@@ -4,3 +4,6 @@
 [submodule "contracts/lib/solady"]
 	path = contracts/lib/solady
 	url = https://github.com/vectorized/solady
+[submodule "contracts/lib/multicaller"]
+	path = contracts/lib/multicaller
+	url = https://github.com/vectorized/multicaller
