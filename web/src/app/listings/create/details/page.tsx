@@ -26,7 +26,7 @@ interface FormData {
 
 export default function CreateListingDetails() {
   const router = useRouter();
-  const { register, handleSubmit, control, formState: { errors, isValid }, setValue, trigger } = useForm<FormData>({
+  const { register, handleSubmit, control, formState: { errors, isValid, isSubmitting }, setValue, trigger } = useForm<FormData>({
     defaultValues: {
       title: '',
       description: '',
@@ -95,24 +95,31 @@ export default function CreateListingDetails() {
 
   const onSubmit = async (data: FormData) => {
     try {
-      setIsGenerating(true);
 
       // Find first photo and video for NFT metadata
       const firstPhoto = mediaItems.find(item => item.type === 'photo');
       const firstVideo = mediaItems.find(item => item.type === 'video');
 
-      // Create attributes for each media URL
-      const attachmentAttributes = mediaItems.map((item, index) => ({
+      // Get the IPFS URLs from localStorage (these are the original ipfs:// URLs)
+      const savedMedia = localStorage.getItem('listingMedia');
+      const originalMediaItems = savedMedia ? JSON.parse(savedMedia) : [];
+
+      // Create attributes for each media URL using ipfs:// URLs
+      const attachmentAttributes = originalMediaItems.map((item: any, index: number) => ({
         trait_type: `Attachment #${index + 1} (${item.type})`,
-        value: item.url
+        value: item.url // This should be ipfs:// URL from localStorage
       }));
+
+      // Use ipfs:// URLs for main image and animation
+      const firstPhotoIpfs = originalMediaItems.find((item: any) => item.type === 'photo');
+      const firstVideoIpfs = originalMediaItems.find((item: any) => item.type === 'video');
 
       // Create NFT metadata in standard format
       const nftMetadata = {
         name: data.title,
         description: data.description,
-        image: firstPhoto?.url || mediaItems[0]?.url,
-        ...(firstVideo && { animation_url: firstVideo.url }),
+        image: firstPhotoIpfs?.url || originalMediaItems[0]?.url,
+        ...(firstVideoIpfs && { animation_url: firstVideoIpfs.url }),
         external_url: window.location.origin,
         attributes: [
           {
@@ -120,7 +127,7 @@ export default function CreateListingDetails() {
             value: data.price
           },
           {
-            trait_type: "Currency", 
+            trait_type: "Currency",
             value: data.currency
           },
           {
@@ -159,8 +166,6 @@ export default function CreateListingDetails() {
     } catch (error) {
       console.error('Error creating listing:', error);
       // You might want to show an error message to the user here
-    } finally {
-      setIsGenerating(false);
     }
   };
 
@@ -202,7 +207,7 @@ export default function CreateListingDetails() {
         <div className="p-6">
           {/* AI Generation Status */}
           {isGenerating && (
-            <div className="mb-4 p-3 border-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
+            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
               <SparkSolid className="w-4 h-4 text-blue-500 animate-spin" />
               <Typography variant='body' className='text-sm text-blue-700'>
                 Generating listing details...
@@ -219,7 +224,7 @@ export default function CreateListingDetails() {
               label="What are you selling?"
               className='text-md'
               error={!!errors.title}
-              disabled={isGenerating}
+              disabled={isGenerating || isSubmitting}
               {...register('title', {
                 required: 'Title is required',
                 minLength: { value: 1, message: 'Title must not be empty' }
@@ -240,7 +245,7 @@ export default function CreateListingDetails() {
             <TextArea
               label="Describe your item in detail..."
               error={!!errors.description}
-              disabled={isGenerating}
+              disabled={isGenerating || isSubmitting}
               {...register('description', {
                 required: 'Description is required',
                 minLength: { value: 1, message: 'Description must not be empty' }
@@ -264,7 +269,7 @@ export default function CreateListingDetails() {
                 type="number"
                 className='text-md flex'
                 error={!!errors.price}
-                disabled={isGenerating}
+                disabled={isGenerating || isSubmitting}
                 {...register('price', {
                   required: 'Price is required',
                   pattern: {
@@ -282,7 +287,7 @@ export default function CreateListingDetails() {
                     <Select
                       value={field.value}
                       onChange={field.onChange}
-                      disabled={isGenerating}
+                      disabled={isGenerating || isSubmitting}
                       options={[{ value: "USDC", label: "USDC" }, { value: "WLD", label: "WLD" }]}
                     />
                   )}
@@ -319,10 +324,10 @@ export default function CreateListingDetails() {
           <Button
             variant="primary"
             onClick={handleSubmit(onSubmit)}
-            disabled={!isValid || isGenerating}
+            disabled={!isValid || isGenerating || isSubmitting}
             fullWidth
           >
-            {isGenerating ? 'Generating...' : 'Create Listing'}
+            {isGenerating ? 'Generating...' : isSubmitting ? 'Submitting...' : 'Create Listing'}
           </Button>
         </BottomBar>
       </Page.Footer>
