@@ -17,7 +17,7 @@ import { convertIPFSUriToDisplayUrl } from "@/utils/mediaUtils";
 import { formatEther } from "viem";
 import { eq } from "@ponder/client";
 import Link from "next/link";
-import { Plus } from "iconoir-react";
+import { Plus, ProfileCircle } from "iconoir-react";
 
 export default function Sell() {
 	const router = useRouter();
@@ -182,8 +182,10 @@ export default function Sell() {
 						)}
 
 						{!session?.user?.id && (
-							<div className="text-center py-16 px-6">
-								<div className="text-6xl mb-4">🔐</div>
+							<div className="text-center py-16 px-6 flex flex-col items-center">
+								<div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+									<ProfileCircle className="w-8 h-8 text-gray-400" />
+								</div>
 								<Typography
 									variant="heading"
 									level={3}
