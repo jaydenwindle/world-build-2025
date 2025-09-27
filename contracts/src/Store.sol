@@ -22,7 +22,6 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
         uint256 price;
         address currency;
         ListingStatus status;
-        uint256 createdAt;
         string name;
         string description;
         string[] images;
@@ -88,6 +87,7 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
 
         Listing memory listing = listings[id];
 
+        // Build base attributes
         string memory attributes = string(
             abi.encodePacked(
                 '[{"trait_type":"Price","value":',
@@ -96,16 +96,45 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
                 LibString.toHexString(listing.currency),
                 '"},{"trait_type":"Status","value":"',
                 _getStatusString(listing.status),
-                '"},{"trait_type":"Created At","value":',
-                LibString.toString(listing.createdAt),
-                "}]"
+                '"}'
             )
         );
+
+        // Add photo traits
+        for (uint256 i = 0; i < listing.images.length; i++) {
+            attributes = string(
+                abi.encodePacked(
+                    attributes,
+                    ',{"trait_type":"Photo #',
+                    LibString.toString(i + 1),
+                    '","value":"',
+                    listing.images[i],
+                    '"}'
+                )
+            );
+        }
+
+        // Add video traits
+        for (uint256 i = 0; i < listing.videos.length; i++) {
+            attributes = string(
+                abi.encodePacked(
+                    attributes,
+                    ',{"trait_type":"Video #',
+                    LibString.toString(i + 1),
+                    '","value":"',
+                    listing.videos[i],
+                    '"}'
+                )
+            );
+        }
+
+        attributes = string(abi.encodePacked(attributes, "]"));
 
         string memory imageUrl = listing.images.length > 0
             ? listing.images[0]
             : "";
 
+        // Build JSON with conditional external_url and animation_url
         string memory json = string(
             abi.encodePacked(
                 '{"name":"',
@@ -114,11 +143,31 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
                 listing.description,
                 '","image":"',
                 imageUrl,
-                '","attributes":',
+                '"'
+            )
+        );
+
+        // Add external_url only if videos exist
+        if (listing.videos.length > 0) {
+            json = string(
+                abi.encodePacked(
+                    json,
+                    ',"external_url":"","animation_url":"',
+                    listing.videos[0],
+                    '"'
+                )
+            );
+        } else {
+            json = string(abi.encodePacked(json, ',"animation_url":""'));
+        }
+
+        // Add attributes last
+        json = string(
+            abi.encodePacked(
+                json,
+                ',"attributes":',
                 attributes,
-                ',"external_url":"","animation_url":"',
-                listing.videos.length > 0 ? listing.videos[0] : "",
-                '"}'
+                '}'
             )
         );
 
