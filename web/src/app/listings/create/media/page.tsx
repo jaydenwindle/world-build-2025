@@ -25,24 +25,33 @@ export default function CreateListing() {
       // Request microphone permission first and wait for it to complete
       let audioEnabled = false;
       try {
-        console.log('Requesting microphone permission...');
-        const permissionResult = await MiniKit.commandsAsync.requestPermission({
-          permission: Permission.Microphone
-        });
-        console.log('Permission result:', permissionResult);
 
-        if (permissionResult?.finalPayload.status === 'success') {
+        const payload = await MiniKit.commandsAsync.getPermissions();
+        if (payload?.finalPayload.status === 'success') {
           audioEnabled = true;
           console.log('Microphone permission granted');
         } else {
-          console.log('Microphone permission denied or not available');
+          console.log('Requesting microphone permission...');
+          const permissionResult = await MiniKit.commandsAsync.requestPermission({
+            permission: Permission.Microphone
+          });
+          console.log('Permission result:', permissionResult);
+
+          if (permissionResult?.finalPayload.status === 'success') {
+            audioEnabled = true;
+            console.log('Microphone permission granted');
+          } else {
+            console.log('Microphone permission denied or not available');
+          }
         }
+
+
       } catch (permissionError) {
         console.log('Permission request failed, proceeding without audio:', permissionError);
       }
 
       console.log('Starting camera with audio:', audioEnabled);
-      
+
       // Start camera with or without audio based on permission
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
