@@ -26,6 +26,7 @@ export default function Sell() {
 	// Query for user's listings by joining stores and listings
 	const userListings = usePonderQuery({
 		queryFn: (db) => {
+			const address = session?.user.id ?? "";
 			return db
 				.select({
 					id: schema.listing.id,
@@ -42,7 +43,7 @@ export default function Sell() {
 					schema.store,
 					eq(schema.listing.storeAddress, schema.store.address),
 				)
-				.where(eq(schema.store.owner, session?.user.id as `0x${string}`));
+				.where(eq(schema.store.owner, address as `0x${string}`));
 		},
 		enabled: !!session?.user.id,
 	});
