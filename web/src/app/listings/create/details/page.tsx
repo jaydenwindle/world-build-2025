@@ -96,23 +96,19 @@ export default function CreateListingDetails() {
   const onSubmit = async (data: FormData) => {
     try {
 
-      // Find first photo and video for NFT metadata
-      const firstPhoto = mediaItems.find(item => item.type === 'photo');
-      const firstVideo = mediaItems.find(item => item.type === 'video');
-
       // Get the IPFS URLs from localStorage (these are the original ipfs:// URLs)
       const savedMedia = localStorage.getItem('listingMedia');
       const originalMediaItems = savedMedia ? JSON.parse(savedMedia) : [];
 
       // Create attributes for each media URL using ipfs:// URLs
-      const attachmentAttributes = originalMediaItems.map((item: any, index: number) => ({
+      const attachmentAttributes = originalMediaItems.map((item: MediaItem, index: number) => ({
         trait_type: `Attachment #${index + 1} (${item.type})`,
         value: item.url // This should be ipfs:// URL from localStorage
       }));
 
       // Use ipfs:// URLs for main image and animation
-      const firstPhotoIpfs = originalMediaItems.find((item: any) => item.type === 'photo');
-      const firstVideoIpfs = originalMediaItems.find((item: any) => item.type === 'video');
+      const firstPhotoIpfs = originalMediaItems.find((item: MediaItem) => item.type === 'photo');
+      const firstVideoIpfs = originalMediaItems.find((item: MediaItem) => item.type === 'video');
 
       // Create NFT metadata in standard format
       const nftMetadata = {
