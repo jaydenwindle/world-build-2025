@@ -10,7 +10,14 @@ import {
 } from "@worldcoin/mini-apps-ui-kit-react";
 import Link from "next/link";
 import { Search, FilterList } from "iconoir-react";
+import { usePonderQuery } from "@ponder/react";
 import { useSession } from "next-auth/react";
+import * as schema from "@openmarket/indexer";
+import {
+	convertIPFSUriToDisplayUrl,
+	getIPFSDisplayUrl,
+} from "@/utils/mediaUtils";
+import { formatEther } from "viem";
 
 export default function Home() {
 	const mockListings = [
@@ -54,6 +61,12 @@ export default function Home() {
 
 	const { data: session, status } = useSession();
 
+	const listings = usePonderQuery({
+		queryFn: (db) => db.select().from(schema.listing).orderBy(),
+	});
+
+	console.log(listings);
+
 	return (
 		<Page>
 			<Page.Header>
@@ -82,29 +95,32 @@ export default function Home() {
 				{/* Listings Grid */}
 				<div className="flex-1">
 					<div className="grid grid-cols-2 gap-2">
-						<pre>{JSON.stringify({ session, status })}</pre>
-						{mockListings.map((listing) => (
+						{listings.data?.map((listing) => (
 							<Link
 								key={listing.id}
-								href={`/listings/${listing.id}`}
+								href={`/listings/${listing.storeAddress}/${listing.id}`}
 								className="block hover:opacity-80 transition-opacity"
 							>
 								{/* Image */}
 								<div className="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
-									<img
-										src={listing.image}
-										alt={listing.title}
-										className="w-full h-full object-cover"
-									/>
-									<div className="absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
-										<Token value="USDC" size={24} />
-										<Typography
-											variant="body"
-											className="text-sm text-gray-900"
-										>
-											{listing.price}
-										</Typography>
-									</div>
+									{listing.image && (
+										<img
+											src={convertIPFSUriToDisplayUrl(listing.image)}
+											alt=""
+											className="w-full h-full object-cover"
+										/>
+									)}
+									{listing.price && (
+										<div className="absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
+											<Token value="USDC" size={24} />
+											<Typography
+												variant="body"
+												className="text-sm text-gray-900"
+											>
+												{formatEther(listing.price)}
+											</Typography>
+										</div>
+									)}
 								</div>
 
 								{/* Content */}
@@ -113,7 +129,7 @@ export default function Home() {
 										variant="body"
 										className="font-bold text-sm text-gray-900 line-clamp-1"
 									>
-										{listing.title}
+										{listing.name}
 									</Typography>
 								</div>
 							</Link>

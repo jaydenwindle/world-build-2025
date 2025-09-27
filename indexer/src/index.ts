@@ -27,6 +27,19 @@ ponder.on("Store:Transfer", async ({ event, context }) => {
 	});
 
 	const metadata = await fetch(tokenUri).then((r) => r.json());
+	console.log(metadata);
+
+	const { name, description, image, attributes } = metadata as any;
+
+	const price = attributes.find(
+		(trait: any) => trait.trait_type === "Price",
+	)?.value;
+	const status = attributes.find(
+		(trait: any) => trait.trait_type === "Status",
+	)?.value;
+	const currency = attributes.find(
+		(trait: any) => trait.trait_type === "Currency",
+	)?.value;
 
 	if (from === zeroAddress) {
 		await context.db
@@ -34,6 +47,12 @@ ponder.on("Store:Transfer", async ({ event, context }) => {
 			.values({
 				id,
 				storeAddress,
+				name,
+				description,
+				image,
+				price,
+				status,
+				currency,
 				metadata,
 			})
 			.onConflictDoNothing();

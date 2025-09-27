@@ -74,6 +74,14 @@ export function getIPFSDisplayUrl(cid: string, gateway?: string): string {
 	return `${gatewayUrl}/ipfs/${cid}`;
 }
 
+export function convertIPFSUriToDisplayUrl(ipfsUri: string): string {
+	if (ipfsUri?.startsWith("ipfs://")) {
+		const cid = ipfsUri.replace("ipfs://", "");
+		return getIPFSDisplayUrl(cid);
+	}
+	return ipfsUri;
+}
+
 export function convertIPFSUrisToDisplayUrls(
 	mediaItems: MediaItem[],
 ): MediaItem[] {

@@ -4,6 +4,11 @@ import { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PonderProvider } from "@ponder/react";
+import { client } from "@/services/ponder";
+
+const queryClient = new QueryClient();
 
 const ErudaProvider = dynamic(
 	() => import("@/providers/Eruda").then((c) => c.ErudaProvider),
@@ -34,9 +39,13 @@ export default function ClientProviders({
 }: ClientProvidersProps) {
 	return (
 		<ErudaProvider>
-			<MiniKitProvider>
-				<SessionProvider session={session}>{children}</SessionProvider>
-			</MiniKitProvider>
+			<PonderProvider client={client}>
+				<QueryClientProvider client={queryClient}>
+					<MiniKitProvider>
+						<SessionProvider session={session}>{children}</SessionProvider>
+					</MiniKitProvider>
+				</QueryClientProvider>
+			</PonderProvider>
 		</ErudaProvider>
 	);
 }

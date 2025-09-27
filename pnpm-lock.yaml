@@ -47,9 +47,18 @@ importers:
       '@openmarket/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@openmarket/indexer':
+        specifier: workspace:*
+        version: link:../indexer
       '@ponder/client':
         specifier: ^0.13.7
         version: 0.13.7(@electric-sql/pglite@0.2.13)(@opentelemetry/api@1.9.0)(kysely@0.26.3)(pg@8.16.3)(typescript@5.9.2)
+      '@ponder/react':
+        specifier: ^0.13.7
+        version: 0.13.7(@ponder/client@0.13.7(@electric-sql/pglite@0.2.13)(@opentelemetry/api@1.9.0)(kysely@0.26.3)(pg@8.16.3)(typescript@5.9.2))(@tanstack/react-query@5.90.2(react@19.1.1))(react@19.1.1)(typescript@5.9.2)
+      '@tanstack/react-query':
+        specifier: ^5.90.2
+        version: 5.90.2(react@19.1.1)
       '@types/leaflet':
         specifier: ^1.9.20
         version: 1.9.20
@@ -1047,6 +1056,17 @@ packages:
   '@ponder/client@0.13.7':
     resolution: {integrity: sha512-uiYcWAMpdT40heIJnr6Aniu3PX8VSXkaw5xEWS6687UfKe/HbAJEI2XV+la5n2Kb6PD2aa2YWvHa8ct+q188SA==}
     peerDependencies:
+      typescript: '>=5.0.4'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@ponder/react@0.13.7':
+    resolution: {integrity: sha512-i2vmG876mIIKFksRdMvKFdy8O6s91YhscCG0vbl/Idb5tsGSbwtDzqztygDoM4iTdckHLI4ZIlwiNQoUn7Trvg==}
+    peerDependencies:
+      '@ponder/client': '>=0.13.7'
+      '@tanstack/react-query': '>=5.0.0'
+      react: '>=18'
       typescript: '>=5.0.4'
     peerDependenciesMeta:
       typescript:
@@ -5964,6 +5984,15 @@ snapshots:
       - prisma
       - sql.js
       - sqlite3
+
+  '@ponder/react@0.13.7(@ponder/client@0.13.7(@electric-sql/pglite@0.2.13)(@opentelemetry/api@1.9.0)(kysely@0.26.3)(pg@8.16.3)(typescript@5.9.2))(@tanstack/react-query@5.90.2(react@19.1.1))(react@19.1.1)(typescript@5.9.2)':
+    dependencies:
+      '@ponder/client': 0.13.7(@electric-sql/pglite@0.2.13)(@opentelemetry/api@1.9.0)(kysely@0.26.3)(pg@8.16.3)(typescript@5.9.2)
+      '@tanstack/react-query': 5.90.2(react@19.1.1)
+      react: 19.1.1
+      superjson: 2.2.2
+    optionalDependencies:
+      typescript: 5.9.2
 
   '@ponder/utils@0.2.13(typescript@5.9.2)(viem@2.23.5(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:

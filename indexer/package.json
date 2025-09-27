@@ -3,6 +3,14 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"main": "ponder.schema.ts",
+	"types": "ponder.schema.ts",
+	"exports": {
+		".": "./ponder.schema.ts"
+	},
+	"files": [
+		"ponder.schema.ts"
+	],
 	"scripts": {
 		"dev": "ponder dev",
 		"start": "ponder start",

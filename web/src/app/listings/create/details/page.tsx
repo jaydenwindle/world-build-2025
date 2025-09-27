@@ -1,44 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useForm, Controller } from "react-hook-form";
-import { Page } from "@/components/PageLayout";
 import { MediaSlider } from "@/components/MediaSlider";
-import {
-	MediaItem,
-	convertIPFSUrisToDisplayUrls,
-	uploadToIPFS,
-} from "@/utils/mediaUtils";
+import { Page } from "@/components/PageLayout";
+import { convertIPFSUrisToDisplayUrls, MediaItem } from "@/utils/mediaUtils";
 import {
 	BottomBar,
 	Button,
-	TopBar,
-	Typography,
 	Input,
 	Select,
 	TextArea,
+	TopBar,
+	Typography,
 } from "@worldcoin/mini-apps-ui-kit-react";
-import { ArrowLeft, MapPin, MediaImagePlus, SparkSolid } from "iconoir-react";
 import { MiniKit } from "@worldcoin/minikit-js";
+import { ArrowLeft, MapPin, MediaImagePlus, SparksSolid } from "iconoir-react";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 
 import {
+	multicallerWithSenderAbi,
+	multicallerWithSenderAddress,
 	storeAbi,
 	storeFactoryAbi,
 	storeFactoryAddress,
-	iMulticall3Abi,
-	multicallerWithSenderAddress,
-	multicallerWithSenderAbi,
 } from "@openmarket/contracts";
 import {
 	createPublicClient,
-	http,
 	encodeFunctionData,
-	parseEther,
-	zeroHash,
 	Hex,
+	http,
+	parseEther,
 	zeroAddress,
+	zeroHash,
 } from "viem";
 import { worldchain } from "viem/chains";
 
@@ -266,7 +261,7 @@ export default function CreateListingDetails() {
 					{/* AI Generation Status */}
 					{isGenerating && (
 						<div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
-							<SparkSolid className="w-4 h-4 text-blue-500 animate-spin" />
+							<SparksSolid className="w-4 h-4 text-blue-500 animate-pulse" />
 							<Typography variant="body" className="text-sm text-blue-700">
 								Generating listing details...
 							</Typography>
