@@ -28,6 +28,7 @@ contract Store is Versioned, Initializable, Ownable, ERC721, ReentrancyGuard {
         ListingStatus status;
         string name;
         string description;
+        string location;
         string[] images;
         string[] videos;
     }
@@ -223,6 +224,8 @@ contract Store is Versioned, Initializable, Ownable, ERC721, ReentrancyGuard {
                 LibString.toHexString(listing.currency),
                 '"},{"trait_type":"Status","value":"',
                 _getStatusString(listing.status),
+                '"},{"trait_type":"Location","value":"',
+                listing.location,
                 '"}'
             )
         );

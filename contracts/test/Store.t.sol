@@ -80,6 +80,7 @@ contract StoreTest is Test, DeployPermit2 {
             status: Store.ListingStatus.OPEN,
             name: "Test Item",
             description: "Test Description",
+            location: "dr5regw3c",
             images: images,
             videos: videos
         });
@@ -90,7 +91,7 @@ contract StoreTest is Test, DeployPermit2 {
         );
 
         string
-            memory expectedJSON = '{"name":"Test Item","description":"Test Description","image":"ipfs://image1","animation_url":"","attributes":[{"trait_type":"Price","value":1000},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000456"},{"trait_type":"Status","value":"Open"},{"trait_type":"Photo #1","value":"ipfs://image1"}]}';
+            memory expectedJSON = '{"name":"Test Item","description":"Test Description","image":"ipfs://image1","animation_url":"","attributes":[{"trait_type":"Price","value":1000},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000456"},{"trait_type":"Status","value":"Open"},{"trait_type":"Location","value":"dr5regw3c"},{"trait_type":"Photo #1","value":"ipfs://image1"}]}';
 
         assertEq(
             actualJSON,
@@ -111,6 +112,7 @@ contract StoreTest is Test, DeployPermit2 {
             status: Store.ListingStatus.PENDING,
             name: "Video Item",
             description: "Item with videos",
+            location: "9q5csz5vt",
             images: images,
             videos: videos
         });
@@ -121,7 +123,7 @@ contract StoreTest is Test, DeployPermit2 {
         );
 
         string
-            memory expectedJSON = '{"name":"Video Item","description":"Item with videos","image":"ipfs://image1","external_url":"","animation_url":"ipfs://video1","attributes":[{"trait_type":"Price","value":2000},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000789"},{"trait_type":"Status","value":"Pending"},{"trait_type":"Photo #1","value":"ipfs://image1"},{"trait_type":"Video #1","value":"ipfs://video1"}]}';
+            memory expectedJSON = '{"name":"Video Item","description":"Item with videos","image":"ipfs://image1","external_url":"","animation_url":"ipfs://video1","attributes":[{"trait_type":"Price","value":2000},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000789"},{"trait_type":"Status","value":"Pending"},{"trait_type":"Location","value":"9q5csz5vt"},{"trait_type":"Photo #1","value":"ipfs://image1"},{"trait_type":"Video #1","value":"ipfs://video1"}]}';
 
         assertEq(
             actualJSON,
@@ -145,6 +147,7 @@ contract StoreTest is Test, DeployPermit2 {
             status: Store.ListingStatus.SOLD,
             name: "Multi Media",
             description: "Multiple items",
+            location: "dp3wm7zb2",
             images: images,
             videos: videos
         });
@@ -155,7 +158,7 @@ contract StoreTest is Test, DeployPermit2 {
         );
 
         string
-            memory expectedJSON = '{"name":"Multi Media","description":"Multiple items","image":"ipfs://photo1","external_url":"","animation_url":"ipfs://video1","attributes":[{"trait_type":"Price","value":5000},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000abc"},{"trait_type":"Status","value":"Sold"},{"trait_type":"Photo #1","value":"ipfs://photo1"},{"trait_type":"Photo #2","value":"ipfs://photo2"},{"trait_type":"Video #1","value":"ipfs://video1"},{"trait_type":"Video #2","value":"ipfs://video2"}]}';
+            memory expectedJSON = '{"name":"Multi Media","description":"Multiple items","image":"ipfs://photo1","external_url":"","animation_url":"ipfs://video1","attributes":[{"trait_type":"Price","value":5000},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000abc"},{"trait_type":"Status","value":"Sold"},{"trait_type":"Location","value":"dp3wm7zb2"},{"trait_type":"Photo #1","value":"ipfs://photo1"},{"trait_type":"Photo #2","value":"ipfs://photo2"},{"trait_type":"Video #1","value":"ipfs://video1"},{"trait_type":"Video #2","value":"ipfs://video2"}]}';
 
         assertEq(
             actualJSON,
@@ -174,6 +177,7 @@ contract StoreTest is Test, DeployPermit2 {
             status: Store.ListingStatus.OPEN,
             name: "No Media",
             description: "No media items",
+            location: "dhvd3ybnp",
             images: images,
             videos: videos
         });
@@ -184,7 +188,7 @@ contract StoreTest is Test, DeployPermit2 {
         );
 
         string
-            memory expectedJSON = '{"name":"No Media","description":"No media items","image":"","animation_url":"","attributes":[{"trait_type":"Price","value":100},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000def"},{"trait_type":"Status","value":"Open"}]}';
+            memory expectedJSON = '{"name":"No Media","description":"No media items","image":"","animation_url":"","attributes":[{"trait_type":"Price","value":100},{"trait_type":"Currency","value":"0x0000000000000000000000000000000000000def"},{"trait_type":"Status","value":"Open"},{"trait_type":"Location","value":"dhvd3ybnp"}]}';
 
         assertEq(
             actualJSON,
@@ -218,6 +222,7 @@ contract StoreTest is Test, DeployPermit2 {
             status: Store.ListingStatus.OPEN,
             name: "Test Item",
             description: "Test Description",
+            location: "9q8yy8yuq",
             images: images,
             videos: videos
         });
