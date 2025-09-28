@@ -50,12 +50,46 @@ interface ListingDetailsProps {
 export default function ListingDetails({ params }: ListingDetailsProps) {
 	const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 	const [stakeAmount, setStakeAmount] = useState("");
-	const [hasStaked, setHasStaked] = useState(false);
 	const [editStakeAmount, setEditStakeAmount] = useState("");
-	const [currentStakeAmount, setCurrentStakeAmount] = useState("2.5"); // Mock stake amount
 	const { address, id } = params;
 
+	// Get localStorage keys for this specific listing
+	const getStorageKey = (suffix: string) => `stake_${address}_${id}_${suffix}`;
+	
+	// Initialize state from localStorage
+	const [hasStaked, setHasStaked] = useState(() => {
+		if (typeof window !== 'undefined') {
+			return localStorage.getItem(getStorageKey('hasStaked')) === 'true';
+		}
+		return false;
+	});
+	
+	const [currentStakeAmount, setCurrentStakeAmount] = useState(() => {
+		if (typeof window !== 'undefined') {
+			return localStorage.getItem(getStorageKey('amount')) || "2.5";
+		}
+		return "2.5";
+	});
+
 	const { data: session } = useSession();
+
+	// Helper functions to update state and localStorage
+	const updateStakeState = (hasStaked: boolean, amount?: string) => {
+		setHasStaked(hasStaked);
+		localStorage.setItem(getStorageKey('hasStaked'), hasStaked.toString());
+		
+		if (amount !== undefined) {
+			setCurrentStakeAmount(amount);
+			localStorage.setItem(getStorageKey('amount'), amount);
+		}
+	};
+
+	const clearStakeState = () => {
+		setHasStaked(false);
+		setCurrentStakeAmount("0");
+		localStorage.removeItem(getStorageKey('hasStaked'));
+		localStorage.removeItem(getStorageKey('amount'));
+	};
 
 	const listingQuery = usePonderQuery({
 		queryFn: (db) =>
@@ -252,6 +286,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 										onClick={() => {
 											// TODO: Implement withdraw stake
 											console.log("Withdraw current stake");
+											clearStakeState();
 										}}
 									>
 										Withdraw {currentStakeAmount}{" "}
@@ -263,6 +298,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 										onClick={() => {
 											// TODO: Implement transfer to seller
 											console.log("Transfer current stake to seller");
+											clearStakeState();
 										}}
 									>
 										Transfer {currentStakeAmount}{" "}
@@ -377,12 +413,11 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 
 									if (finalPayload.status === "success") {
 										console.log("Stake successful!");
-										setHasStaked(true);
-										setCurrentStakeAmount(stakeAmount);
+										updateStakeState(true, stakeAmount);
 										// Optionally refresh the page or update UI
 									} else {
 										console.log("Stake transaction failed");
-										setHasStaked(true);
+										updateStakeState(true, stakeAmount); // For demo purposes
 									}
 								} catch (error) {
 									console.error("Staking error:", error);
