@@ -2,7 +2,9 @@
 
 import { MediaSlider } from "@/components/MediaSlider";
 import { Page } from "@/components/PageLayout";
+import { GeohashMap } from "@/components/GeohashMap";
 import { convertIPFSUrisToDisplayUrls, MediaItem } from "@/utils/mediaUtils";
+import * as geohash from "ngeohash";
 import {
 	BottomBar,
 	Button,
@@ -41,6 +43,7 @@ interface FormData {
 	description: string;
 	price: string;
 	currency: string;
+	location: string;
 }
 
 export default function CreateListingDetails() {
@@ -58,12 +61,15 @@ export default function CreateListingDetails() {
 			description: "",
 			price: "",
 			currency: "USDC",
+			location: "",
 		},
 		mode: "onChange",
 	});
 
 	const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
 	const [isGenerating, setIsGenerating] = useState(false);
+	const [geohashValue, setGeohashValue] = useState<string>("");
+	const [isLoadingLocation, setIsLoadingLocation] = useState(false);
 
 	const { data: session, status } = useSession();
 
@@ -121,6 +127,33 @@ export default function CreateListingDetails() {
 		router.back();
 	};
 
+	const handleLocationClick = () => {
+		setIsLoadingLocation(true);
+
+		if (navigator.geolocation) {
+			navigator.geolocation.getCurrentPosition(
+				(position) => {
+					const { latitude, longitude } = position.coords;
+					// Generate geohash with precision 7 (roughly 152m accuracy)
+					const hash = geohash.encode(latitude, longitude, 7);
+					setGeohashValue(hash);
+					setValue("location", hash);
+					setIsLoadingLocation(false);
+				},
+				(error) => {
+					console.error("Error getting location:", error);
+					setIsLoadingLocation(false);
+					// Fallback to manual input
+					alert("Could not get your location. Please enter it manually.");
+				},
+				{ enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+			);
+		} else {
+			alert("Geolocation is not supported by this browser.");
+			setIsLoadingLocation(false);
+		}
+	};
+
 	const onSubmit = async (data: FormData) => {
 		console.log("you rang?");
 		try {
@@ -164,19 +197,24 @@ export default function CreateListingDetails() {
 
 			// Convert currency string to Tokens enum and get proper decimals
 			const currencyToken = data.currency === "USDC" ? Tokens.USDC : Tokens.WLD;
-			const priceWithDecimals = tokenToDecimals(parseFloat(data.price), currencyToken);
-			
+			const priceWithDecimals = tokenToDecimals(
+				parseFloat(data.price),
+				currencyToken,
+			);
+
 			// Map currency to contract address
-			const currencyAddress = data.currency === "USDC" 
-				? "0x66145f38cbac35ca6f1dfb4914df98f1614aea88" 
-				: zeroAddress;
+			const currencyAddress =
+				data.currency === "USDC"
+					? "0x66145f38cbac35ca6f1dfb4914df98f1614aea88"
+					: zeroAddress;
 
 			const listing = {
 				price: BigInt(priceWithDecimals),
-				currency: currencyAddress,
+				currency: currencyAddress as Hex,
 				status: 0, // Active
 				name: data.title,
 				description: data.description,
+				location: geohashValue || data.location,
 				images: photoUrls,
 				videos: videoUrls,
 			};
@@ -187,10 +225,25 @@ export default function CreateListingDetails() {
 
 				// This would require wallet connection and transaction signing
 				// For now, just log the action
-				console.log("Would call store.create() with:", {
-					address: storeAddress,
-					listing,
+				const createListingCall = encodeFunctionData({
+					abi: storeAbi,
+					functionName: "create",
+					args: [listing],
 				});
+
+				const { commandPayload, finalPayload } =
+					await MiniKit.commandsAsync.sendTransaction({
+						transaction: [
+							{
+								address: multicallerWithSenderAddress,
+								abi: multicallerWithSenderAbi,
+								functionName: "aggregateWithSender",
+								args: [[storeAddress], [createListingCall], [0]],
+							},
+						],
+					});
+
+				console.log(commandPayload, finalPayload);
 			} else {
 				// Store doesn't exist, create multicall
 				console.log("Store doesn't exist, preparing multicall...");
@@ -379,7 +432,7 @@ export default function CreateListingDetails() {
 						)}
 					</div>
 
-					{/* Location Button */}
+					{/* Location */}
 					<div className="mb-4">
 						<Typography
 							variant="heading"
@@ -388,15 +441,38 @@ export default function CreateListingDetails() {
 						>
 							Location
 						</Typography>
-						<Button
-							variant="tertiary"
-							size="sm"
-							className="flex items-center gap-2"
-							onClick={() => console.log("Add location clicked")}
-						>
-							<MapPin />
-							Add Location
-						</Button>
+						{geohashValue ? (
+							<div className="space-y-2">
+								<GeohashMap
+									geohashValue={geohashValue}
+									height="150px"
+									className="border border-gray-200"
+								/>
+								<Button
+									variant="tertiary"
+									size="sm"
+									className="flex items-center gap-2"
+									onClick={() => {
+										setGeohashValue("");
+										setValue("location", "");
+									}}
+								>
+									<MapPin />
+									Change Location
+								</Button>
+							</div>
+						) : (
+							<Button
+								variant="tertiary"
+								size="sm"
+								className="flex items-center gap-2"
+								onClick={handleLocationClick}
+								disabled={isLoadingLocation || isGenerating || isSubmitting}
+							>
+								<MapPin />
+								{isLoadingLocation ? "Getting Location..." : "Add Location"}
+							</Button>
+						)}
 					</div>
 				</div>
 			</Page.Main>
