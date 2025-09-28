@@ -3,6 +3,7 @@ import { ponder } from "ponder:registry";
 
 import { store, listing, listingMedia } from "ponder:schema";
 import { zeroAddress } from "viem";
+import type { Address, Log } from "viem";
 
 interface MetadataAttribute {
 	trait_type: string;
@@ -16,21 +17,96 @@ interface ListingMetadata {
 	attributes: MetadataAttribute[];
 }
 
-ponder.on("StoreFactory:StoreCreated", async ({ event, context }) => {
+interface StoreCreatedArgs {
+	store: Address;
+	owner: Address;
+}
+
+interface TransferArgs {
+	from: Address;
+	id: bigint;
+}
+
+interface EventContext {
+	db: any;
+	client: any;
+}
+
+interface MediaEntry {
+	listingId: bigint;
+	listingStoreAddress: Address;
+	type: "image" | "video";
+	url: string;
+}
+
+const createStore = async (
+	args: StoreCreatedArgs,
+	context: EventContext
+): Promise<void> => {
 	await context.db
 		.insert(store)
 		.values({
-			address: event.args.store,
-			owner: event.args.owner,
+			address: args.store,
+			owner: args.owner,
 		})
 		.onConflictDoNothing();
-});
+};
 
-ponder.on("Store:Transfer", async ({ event, context }) => {
-	const { from, id } = event.args;
-	const storeAddress = event.log.address;
+const extractAttributeValue = (
+	attributes: MetadataAttribute[],
+	traitType: string
+): string | undefined => {
+	return attributes.find((trait) => trait.trait_type === traitType)?.value;
+};
 
-	// Fetch the URI for the newly minted token.
+const extractMediaUrls = (
+	attributes: MetadataAttribute[],
+	mediaType: string
+): string[] => {
+	return attributes
+		.filter((trait) => trait.trait_type.includes(mediaType))
+		.map((trait) => ({
+			trait_type: trait.trait_type,
+			value: trait.value,
+		}))
+		.sort((a, b) => {
+			const aNum = parseInt(a.trait_type.match(/\d+/)?.[0] || "0", 10);
+			const bNum = parseInt(b.trait_type.match(/\d+/)?.[0] || "0", 10);
+			return aNum - bNum;
+		})
+		.map((trait) => trait.value);
+};
+
+const createMediaEntries = (
+	id: bigint,
+	storeAddress: Address,
+	images: string[],
+	videos: string[]
+): MediaEntry[] => {
+	const imageMediaEntries = images.map((imageUrl: string) => ({
+		listingId: id,
+		listingStoreAddress: storeAddress,
+		type: "image" as const,
+		url: imageUrl,
+	}));
+
+	const videoMediaEntries = videos.map((videoUrl: string) => ({
+		listingId: id,
+		listingStoreAddress: storeAddress,
+		type: "video" as const,
+		url: videoUrl,
+	}));
+
+	return [...imageMediaEntries, ...videoMediaEntries];
+};
+
+const handleTransfer = async (
+	args: TransferArgs,
+	storeAddress: Address,
+	context: EventContext
+): Promise<void> => {
+	const { from, id } = args;
+
 	const tokenUri = await context.client.readContract({
 		abi: storeAbi,
 		address: storeAddress,
@@ -45,39 +121,12 @@ ponder.on("Store:Transfer", async ({ event, context }) => {
 
 	const { name, description, image, attributes } = metadata;
 
-	const price = attributes.find((trait) => trait.trait_type === "Price")?.value;
-	const status = attributes.find(
-		(trait) => trait.trait_type === "Status",
-	)?.value;
-	const currency = attributes.find(
-		(trait) => trait.trait_type === "Currency",
-	)?.value;
+	const price = extractAttributeValue(attributes, "Price");
+	const status = extractAttributeValue(attributes, "Status");
+	const currency = extractAttributeValue(attributes, "Currency");
 
-	const images = attributes
-		.filter((trait) => trait.trait_type.includes("Photo"))
-		.map((trait) => ({
-			trait_type: trait.trait_type,
-			value: trait.value,
-		}))
-		.sort((a, b) => {
-			const aNum = parseInt(a.trait_type.match(/\d+/)?.[0] || "0", 10);
-			const bNum = parseInt(b.trait_type.match(/\d+/)?.[0] || "0", 10);
-			return aNum - bNum;
-		})
-		.map((trait) => trait.value);
-
-	const videos = attributes
-		.filter((trait) => trait.trait_type.includes("Video"))
-		.map((trait) => ({
-			trait_type: trait.trait_type,
-			value: trait.value,
-		}))
-		.sort((a, b) => {
-			const aNum = parseInt(a.trait_type.match(/\d+/)?.[0] || "0", 10);
-			const bNum = parseInt(b.trait_type.match(/\d+/)?.[0] || "0", 10);
-			return aNum - bNum;
-		})
-		.map((trait: MetadataAttribute) => trait.value);
+	const images = extractMediaUrls(attributes, "Photo");
+	const videos = extractMediaUrls(attributes, "Video");
 
 	console.log(images, videos);
 
@@ -97,23 +146,7 @@ ponder.on("Store:Transfer", async ({ event, context }) => {
 			})
 			.onConflictDoNothing();
 
-		// Store images as listingMedia
-		const imageMediaEntries = images.map((imageUrl: string) => ({
-			listingId: id,
-			listingStoreAddress: storeAddress,
-			type: "image" as const,
-			url: imageUrl,
-		}));
-
-		// Store videos as listingMedia
-		const videoMediaEntries = videos.map((videoUrl: string) => ({
-			listingId: id,
-			listingStoreAddress: storeAddress,
-			type: "video" as const,
-			url: videoUrl,
-		}));
-
-		const allMediaEntries = [...imageMediaEntries, ...videoMediaEntries];
+		const allMediaEntries = createMediaEntries(id, storeAddress, images, videos);
 
 		if (allMediaEntries.length > 0) {
 			await context.db
@@ -122,4 +155,20 @@ ponder.on("Store:Transfer", async ({ event, context }) => {
 				.onConflictDoNothing();
 		}
 	}
+};
+
+ponder.on("StoreFactory:StoreCreated", async ({ event, context }) => {
+	await createStore(event.args, context);
+});
+
+ponder.on("Store:Transfer", async ({ event, context }) => {
+	await handleTransfer(event.args, event.log.address, context);
+});
+
+ponder.on("InsecureStoreFactory:StoreCreated", async ({ event, context }) => {
+	await createStore(event.args, context);
+});
+
+ponder.on("InsecureStore:Transfer", async ({ event, context }) => {
+	await handleTransfer(event.args, event.log.address, context);
 });

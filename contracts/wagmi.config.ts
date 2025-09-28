@@ -9,8 +9,9 @@ export default {
 			project: ".",
 			deployments: {
 				MulticallerWithSender: "0xEfBafCEae9cb3404f79dD470f7e0ef0a8994e990",
-				Store: "0x9D09458a6D883Db96bc4acac5d8dC06B1AB0149F",
-				StoreFactory: "0xCaeDD94915f9D55932014fa0383BB5A2C3aA086D",
+				Store: "0x7ad45C5670160Cb13c6C8cBD22d09A30D08b1c2a",
+				StoreFactory: "0x28A28343f9b42f2d7691cc8eE9baD676457F4a90",
+				InsecureStoreFactory: "0x3523D6D19FfC7C9548c3547b00BEFC7e24eB61C6",
 			},
 		}),
 		react(),
