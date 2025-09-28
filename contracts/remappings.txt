@@ -1,3 +1,8 @@
+ds-test/=lib/permit2/lib/forge-std/lib/ds-test/src/
+forge-gas-snapshot/=lib/permit2/lib/forge-gas-snapshot/src/
 forge-std/=lib/forge-std/src/
 multicaller/=lib/multicaller/src/
+openzeppelin-contracts/=lib/permit2/lib/openzeppelin-contracts/
+permit2/=lib/permit2/
 solady/=lib/solady/src/
+solmate/=lib/permit2/lib/solmate/

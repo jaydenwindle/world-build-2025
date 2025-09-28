@@ -7,3 +7,6 @@
 [submodule "contracts/lib/multicaller"]
 	path = contracts/lib/multicaller
 	url = https://github.com/vectorized/multicaller
+[submodule "contracts/lib/permit2"]
+	path = contracts/lib/permit2
+	url = https://github.com/uniswap/permit2

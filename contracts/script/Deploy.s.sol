@@ -16,6 +16,8 @@ contract DeployScript is Script {
     function run() public {
         vm.startBroadcast();
 
+        address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
+
         multicaller = MulticallerWithSender(
             payable(0xEfBafCEae9cb3404f79dD470f7e0ef0a8994e990)
         );
@@ -23,7 +25,7 @@ contract DeployScript is Script {
         console.log("Multicaller deployed at:", address(multicaller));
 
         // Deploy Store implementation contract
-        storeImplementation = new Store(address(multicaller));
+        storeImplementation = new Store(address(multicaller), permit2);
         console.log(
             "Store implementation deployed at:",
             address(storeImplementation)

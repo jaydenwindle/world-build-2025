@@ -6,12 +6,16 @@ import "solady/auth/Ownable.sol";
 import "solady/utils/LibString.sol";
 import "solady/utils/Base64.sol";
 import "solady/utils/Initializable.sol";
+import "solady/utils/SafeTransferLib.sol";
+import "solady/utils/ReentrancyGuard.sol";
+
+import {ISignatureTransfer} from "permit2/src/interfaces/ISignatureTransfer.sol";
 
 import "multicaller/LibMulticaller.sol";
 
 import "./Versioned.sol";
 
-contract Store is Versioned, Initializable, Ownable, ERC721 {
+contract Store is Versioned, Initializable, Ownable, ERC721, ReentrancyGuard {
     enum ListingStatus {
         OPEN,
         PENDING,
@@ -29,20 +33,52 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
     }
 
     event MetadataUpdate(uint256 _tokenId);
+    event Staked(
+        address indexed user,
+        uint256 indexed id,
+        address indexed currency,
+        uint256 amount
+    );
+    event Unstaked(
+        address indexed user,
+        uint256 indexed id,
+        address indexed currency,
+        uint256 amount
+    );
+    event StakeForfeited(
+        address indexed user,
+        uint256 indexed tokenId,
+        address indexed currency,
+        uint256 amount
+    );
+    event OwnerWithdrawal(address indexed currency, uint256 amount);
+
+    error InvalidAmount();
+    error InvalidRecipient();
+    error InvalidCurrency();
+    error InsufficientStake();
 
     address immutable multicaller;
+    address immutable permit2;
 
     mapping(uint256 => Listing) public listings;
+
+    /// @dev Maps user address => token ID => staked amount
+    mapping(address => mapping(uint256 => uint256)) public stakes;
+
+    /// @dev Maps currency address => total owner balance available for withdrawal
+    mapping(address => uint256) public ownerBalance;
 
     string private _name;
     string public contractURI;
 
     uint256 public totalSupply = 0;
 
-    constructor(address _multicaller) {
+    constructor(address _multicaller, address _permit2) {
         _disableInitializers();
 
         multicaller = _multicaller;
+        permit2 = _permit2;
     }
 
     function initialize(address initialOwner) public initializer {
@@ -78,6 +114,97 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
 
     function setContractURI(string memory newContractURI) public onlyOwner {
         contractURI = newContractURI;
+    }
+
+    function stake(
+        uint256 id,
+        ISignatureTransfer.PermitTransferFrom calldata permit,
+        ISignatureTransfer.SignatureTransferDetails calldata transferDetails,
+        bytes calldata signature
+    ) external nonReentrant {
+        if (!_exists(id)) revert TokenDoesNotExist();
+
+        if (transferDetails.requestedAmount == 0) revert InvalidAmount();
+        if (transferDetails.to != address(this)) revert InvalidRecipient();
+
+        address currency = listings[id].currency;
+
+        if (permit.permitted.token != currency) revert InvalidCurrency();
+
+        address sender = LibMulticaller.resolve(multicaller);
+
+        stakes[sender][id] += transferDetails.requestedAmount;
+
+        ISignatureTransfer(permit2).permitTransferFrom(
+            permit,
+            transferDetails,
+            sender,
+            signature
+        );
+
+        emit Staked(
+            sender,
+            id,
+            permit.permitted.token,
+            transferDetails.requestedAmount
+        );
+    }
+
+    function withdrawStake(uint256 id, uint256 amount) external nonReentrant {
+        if (!_exists(id)) revert TokenDoesNotExist();
+        if (amount == 0) revert InvalidAmount();
+
+        address sender = LibMulticaller.resolve(multicaller);
+
+        uint256 currentStake = stakes[sender][id];
+
+        if (currentStake < amount) revert InsufficientStake();
+
+        stakes[sender][id] = currentStake - amount;
+
+        address currency = listings[id].currency;
+
+        SafeTransferLib.safeTransfer(currency, sender, amount);
+
+        emit Unstaked(sender, id, currency, amount);
+    }
+
+    function forfeitStake(uint256 id) external nonReentrant {
+        if (!_exists(id)) revert TokenDoesNotExist();
+
+        address sender = LibMulticaller.resolve(multicaller);
+        uint256 currentStake = stakes[sender][id];
+        address currency = listings[id].currency;
+
+        if (currentStake == 0) revert InsufficientStake();
+
+        stakes[sender][id] = 0;
+        ownerBalance[currency] += currentStake;
+
+        emit StakeForfeited(sender, id, listings[id].currency, currentStake);
+    }
+
+    function withdrawBalance(
+        address currency,
+        uint256 amount
+    ) external onlyOwner nonReentrant {
+        if (amount == 0) revert InvalidAmount();
+
+        uint256 currentBalance = ownerBalance[currency];
+        if (currentBalance < amount) revert InsufficientStake();
+
+        ownerBalance[currency] = currentBalance - amount;
+
+        SafeTransferLib.safeTransfer(currency, owner(), amount);
+
+        emit OwnerWithdrawal(currency, amount);
+    }
+
+    function getStake(
+        address staker,
+        uint256 id
+    ) external view returns (uint256) {
+        return stakes[staker][id];
     }
 
     function tokenURI(
@@ -163,12 +290,7 @@ contract Store is Versioned, Initializable, Ownable, ERC721 {
 
         // Add attributes last
         json = string(
-            abi.encodePacked(
-                json,
-                ',"attributes":',
-                attributes,
-                '}'
-            )
+            abi.encodePacked(json, ',"attributes":', attributes, "}")
         );
 
         return
