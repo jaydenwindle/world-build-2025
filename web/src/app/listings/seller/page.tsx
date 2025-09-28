@@ -14,7 +14,7 @@ import { walletAuth } from "@/auth/wallet";
 import { usePonderQuery } from "@ponder/react";
 import * as schema from "@openmarket/indexer";
 import { convertIPFSUriToDisplayUrl } from "@/utils/mediaUtils";
-import { formatEther } from "viem";
+import { getTokenSymbolFromAddress, formatTokenAmount } from "@/utils/tokenMapping";
 import { eq } from "@ponder/client";
 import Link from "next/link";
 import { Dollar, Plus, ProfileCircle } from "iconoir-react";
@@ -144,12 +144,12 @@ export default function Sell() {
 													)}
 													{listing.price && (
 														<div className="absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
-															<Token value="USDC" size={20} />
+															<Token value={getTokenSymbolFromAddress(listing.currency)} size={20} />
 															<Typography
 																variant="body"
 																className="text-xs text-gray-900"
 															>
-																{formatEther(listing.price)}
+																{formatTokenAmount(listing.price, listing.currency)}
 															</Typography>
 														</div>
 													)}

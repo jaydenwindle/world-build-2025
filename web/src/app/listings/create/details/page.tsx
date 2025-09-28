@@ -12,7 +12,7 @@ import {
 	TopBar,
 	Typography,
 } from "@worldcoin/mini-apps-ui-kit-react";
-import { MiniKit } from "@worldcoin/minikit-js";
+import { MiniKit, tokenToDecimals, Tokens } from "@worldcoin/minikit-js";
 import { ArrowLeft, MapPin, MediaImagePlus, SparksSolid } from "iconoir-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -31,7 +31,6 @@ import {
 	encodeFunctionData,
 	Hex,
 	http,
-	parseEther,
 	zeroAddress,
 	zeroHash,
 } from "viem";
@@ -163,9 +162,18 @@ export default function CreateListingDetails() {
 				.filter((item: MediaItem) => item.type === "video")
 				.map((item: MediaItem) => item.url);
 
+			// Convert currency string to Tokens enum and get proper decimals
+			const currencyToken = data.currency === "USDC" ? Tokens.USDC : Tokens.WLD;
+			const priceWithDecimals = tokenToDecimals(parseFloat(data.price), currencyToken);
+			
+			// Map currency to contract address
+			const currencyAddress = data.currency === "USDC" 
+				? "0x66145f38cbac35ca6f1dfb4914df98f1614aea88" 
+				: zeroAddress;
+
 			const listing = {
-				price: parseEther(data.price),
-				currency: zeroAddress,
+				price: BigInt(priceWithDecimals),
+				currency: currencyAddress,
 				status: 0, // Active
 				name: data.title,
 				description: data.description,

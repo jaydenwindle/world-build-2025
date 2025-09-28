@@ -17,7 +17,7 @@ import {
 	convertIPFSUriToDisplayUrl,
 	getIPFSDisplayUrl,
 } from "@/utils/mediaUtils";
-import { formatEther } from "viem";
+import { getTokenSymbolFromAddress, formatTokenAmount } from "@/utils/tokenMapping";
 
 export default function Home() {
 	const mockListings = [
@@ -119,12 +119,12 @@ export default function Home() {
 										)}
 										{listing.price && (
 											<div className="absolute left-2 bottom-2 bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
-												<Token value="USDC" size={24} />
+												<Token value={getTokenSymbolFromAddress(listing.currency)} size={24} />
 												<Typography
 													variant="body"
 													className="text-sm text-gray-900"
 												>
-													{formatEther(listing.price)}
+													{formatTokenAmount(listing.price, listing.currency)}
 												</Typography>
 											</div>
 										)}

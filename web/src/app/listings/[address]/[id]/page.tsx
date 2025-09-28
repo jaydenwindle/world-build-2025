@@ -23,7 +23,10 @@ import { MediaSlider } from "@/components/MediaSlider";
 import { usePonderQuery } from "@ponder/react";
 import * as schema from "@openmarket/indexer";
 import { convertIPFSUriToDisplayUrl, MediaItem } from "@/utils/mediaUtils";
-import { formatEther } from "viem";
+import {
+	getTokenSymbolFromAddress,
+	formatTokenAmount,
+} from "@/utils/tokenMapping";
 import { eq, and } from "@ponder/client";
 import { MiniKit } from "@worldcoin/minikit-js";
 import { useSession } from "next-auth/react";
@@ -197,9 +200,12 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 						<div className="flex flex-row gap-2 mb-4">
 							{listing.price && (
 								<div className="bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
-									<Token value="USDC" size={24} />
+									<Token
+										value={getTokenSymbolFromAddress(listing.currency)}
+										size={24}
+									/>
 									<Typography variant="body" className="text-sm text-gray-900">
-										{formatEther(listing.price)}
+										{formatTokenAmount(listing.price, listing.currency)}
 									</Typography>
 								</div>
 							)}
@@ -271,10 +277,9 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 					</div>
 				</div>
 			</Page.Main>
-			<Page.Footer>
+			<Page.Footer className="pt-4">
 				<Button
 					fullWidth
-					className="mt-4"
 					onClick={async () => {
 						if (session?.user.id) {
 							const { username } = await MiniKit.getUserByAddress(

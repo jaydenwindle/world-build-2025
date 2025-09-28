@@ -121,7 +121,7 @@ export default function ListingDetails() {
 
 						<div className="flex flex-row gap-2 mb-4">
 							<div className="bg-gray-200 rounded-full flex flex-row gap-1 items-center pr-2 border-white border-2">
-								<Token value="USDC" size={24} />
+								<Token value="WLD" size={24} />
 								<Typography variant="body" className="text-sm text-gray-900">
 									200
 								</Typography>

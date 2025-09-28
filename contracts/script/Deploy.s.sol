@@ -89,7 +89,7 @@ contract DeployScript is Script {
         // Create Donki Plush listing for store 1
         Store.Listing memory donkiListing;
         donkiListing.price = 14990000000000000000; // 14.99 ETH (18 decimals)
-        donkiListing.currency = 0x0000000000000000000000000000000000000000; // ETH address
+        donkiListing.currency = 0x66145f38cBAC35Ca6F1Dfb4914dF98F1614aeA88; // ETH address
         donkiListing.status = Store.ListingStatus.OPEN;
         donkiListing.name = "Donki Plush";
         donkiListing
