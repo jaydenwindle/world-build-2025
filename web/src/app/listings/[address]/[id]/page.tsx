@@ -8,10 +8,17 @@ import {
 	ShareIos,
 	Bookmark,
 	ChatBubble,
+	ChatPlusIn,
+	DollarCircle,
 } from "iconoir-react";
 import {
 	Button,
 	Chip,
+	Drawer,
+	DrawerContent,
+	DrawerHeader,
+	DrawerTitle,
+	DrawerTrigger,
 	Input,
 	Token,
 	TopBar,
@@ -28,9 +35,10 @@ import {
 	formatTokenAmount,
 } from "@/utils/tokenMapping";
 import { eq, and } from "@ponder/client";
-import { MiniKit } from "@worldcoin/minikit-js";
+import { MiniKit, Tokens, tokenToDecimals } from "@worldcoin/minikit-js";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
+import { walletAuth } from "@/auth/wallet";
 
 interface ListingDetailsProps {
 	params: {
@@ -41,6 +49,10 @@ interface ListingDetailsProps {
 
 export default function ListingDetails({ params }: ListingDetailsProps) {
 	const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+	const [stakeAmount, setStakeAmount] = useState("");
+	const [hasStaked, setHasStaked] = useState(false);
+	const [editStakeAmount, setEditStakeAmount] = useState("");
+	const [currentStakeAmount, setCurrentStakeAmount] = useState("2.5"); // Mock stake amount
 	const { address, id } = params;
 
 	const { data: session } = useSession();
@@ -170,6 +182,232 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 		];
 	}
 
+	const renderFooterContent = () => {
+		if (!session?.user?.id) {
+			return (
+				<Button
+					fullWidth
+					onClick={async () => {
+						try {
+							await walletAuth(`/listings/${address}/${id}`);
+						} catch (error) {
+							console.error("Authentication failed:", error);
+						}
+					}}
+				>
+					<ChatPlusIn /> Sign In to Chat
+				</Button>
+			);
+		}
+
+		if (hasStaked) {
+			return (
+				<div className="flex gap-2">
+					<Drawer height="fit">
+						<DrawerTrigger asChild>
+							<Button fullWidth variant="secondary">
+								<Token
+									value={getTokenSymbolFromAddress(listing.currency)}
+									size={20}
+								/>
+								Edit Stake
+							</Button>
+						</DrawerTrigger>
+						<DrawerContent className="p-6">
+							<DrawerHeader>
+								<DrawerTitle>Edit Your Stake</DrawerTitle>
+							</DrawerHeader>
+							<div className="mt-4 space-y-4">
+								<Typography variant="body" className="text-gray-600">
+									Manage your current stake for this listing. You can update the
+									amount, withdraw, or transfer to the seller.
+								</Typography>
+								<Input
+									label="New stake amount"
+									value={editStakeAmount || currentStakeAmount}
+									onChange={(e) => setEditStakeAmount(e.target.value)}
+									type="number"
+									className="text-lg"
+									placeholder={currentStakeAmount}
+									endAdornment={
+										<Token
+											value={getTokenSymbolFromAddress(listing.currency)}
+											size={24}
+										/>
+									}
+								/>
+								<div className="space-y-2">
+									<Button
+										fullWidth
+										onClick={() => {
+											// TODO: Implement update stake
+											console.log("Update stake to:", editStakeAmount);
+										}}
+									>
+										Update Stake
+									</Button>
+									<Button
+										fullWidth
+										variant="secondary"
+										onClick={() => {
+											// TODO: Implement withdraw stake
+											console.log("Withdraw current stake");
+										}}
+									>
+										Withdraw {currentStakeAmount}{" "}
+										{getTokenSymbolFromAddress(listing.currency)}
+									</Button>
+									<Button
+										fullWidth
+										variant="tertiary"
+										onClick={() => {
+											// TODO: Implement transfer to seller
+											console.log("Transfer current stake to seller");
+										}}
+									>
+										Transfer {currentStakeAmount}{" "}
+										{getTokenSymbolFromAddress(listing.currency)} to Seller
+									</Button>
+								</div>
+							</div>
+						</DrawerContent>
+					</Drawer>
+					<Button
+						fullWidth
+						onClick={async () => {
+							if (session?.user.id) {
+								const { username } = await MiniKit.getUserByAddress(
+									session?.user.id,
+								);
+
+								const link = `https://worldcoin.org/mini-app?app_id=app_e293fcd0565f45ca296aa317212d8741&path=/${username}/draft?message=hi from openmarket!`;
+
+								console.log(link);
+
+								window.location.href = link;
+							}
+						}}
+					>
+						<ChatPlusIn /> Message
+					</Button>
+				</div>
+			);
+		}
+
+		return (
+			<Drawer height="fit">
+				<DrawerTrigger asChild>
+					<Button fullWidth>
+						<ChatPlusIn /> Stake to Unlock Chat
+					</Button>
+				</DrawerTrigger>
+				<DrawerContent className="p-6">
+					<DrawerHeader>
+						<DrawerTitle>Stake to Unlock Chat</DrawerTitle>
+					</DrawerHeader>
+					<div className="mt-4 space-y-4">
+						<Typography variant="body" className="text-gray-600">
+							You need to stake tokens to unlock chat with the seller. This
+							helps ensure serious buyers and protects against spam.
+						</Typography>
+						<Input
+							label="Amount to stake"
+							value={stakeAmount}
+							onChange={(e) => setStakeAmount(e.target.value)}
+							type="number"
+							className="text-lg"
+							endAdornment={
+								<Token
+									value={getTokenSymbolFromAddress(listing.currency)}
+									size={24}
+								/>
+							}
+						/>
+						<Button
+							fullWidth
+							onClick={async () => {
+								if (!stakeAmount || parseFloat(stakeAmount) <= 0) {
+									console.log("Please enter a valid stake amount");
+									return;
+								}
+
+								try {
+									// Debug: Check MiniKit installation
+									console.log("MiniKit installed:", MiniKit.isInstalled());
+
+									const tokenSymbolString = getTokenSymbolFromAddress(
+										listing.currency,
+									);
+									console.log("Token symbol string:", tokenSymbolString);
+
+									const tokenSymbol =
+										Tokens[tokenSymbolString as keyof typeof Tokens];
+									console.log("Token symbol enum:", tokenSymbol);
+
+									if (!tokenSymbol) {
+										console.log(`Unsupported token: ${tokenSymbolString}`);
+										alert(`Unsupported token: ${tokenSymbolString}`);
+										return;
+									}
+
+									const tokenAmount = tokenToDecimals(
+										parseFloat(stakeAmount),
+										tokenSymbol,
+									).toString();
+									console.log("Token amount (formatted):", tokenAmount);
+
+									const payload = {
+										reference: "1234",
+										to: address as `0x${string}`,
+										tokens: [
+											{
+												symbol: tokenSymbol,
+												token_amount: tokenAmount,
+											},
+										],
+										description: `Stake for listing: ${listing.name}`,
+									};
+
+									console.log("Payment payload:", payload);
+
+									const { finalPayload } =
+										await MiniKit.commandsAsync.pay(payload);
+
+									console.log("Payment response:", finalPayload);
+
+									if (finalPayload.status === "success") {
+										console.log("Stake successful!");
+										setHasStaked(true);
+										setCurrentStakeAmount(stakeAmount);
+										// Optionally refresh the page or update UI
+									} else {
+										console.log("Stake transaction failed");
+										setHasStaked(true);
+									}
+								} catch (error) {
+									console.error("Staking error:", error);
+									setHasStaked(true);
+								}
+							}}
+						>
+							<Token
+								value={getTokenSymbolFromAddress(listing.currency)}
+								size={20}
+							/>
+							Stake
+						</Button>
+						<Typography
+							variant="body"
+							className="text-xs text-gray-500 text-center"
+						>
+							You can withdraw your stake at any time
+						</Typography>
+					</div>
+				</DrawerContent>
+			</Drawer>
+		);
+	};
+
 	return (
 		<Page>
 			<Page.Header>
@@ -277,41 +515,7 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 					</div>
 				</div>
 			</Page.Main>
-			<Page.Footer className="pt-4">
-				<Button
-					fullWidth
-					onClick={async () => {
-						if (session?.user.id) {
-							const { username } = await MiniKit.getUserByAddress(
-								session?.user.id,
-							);
-
-							const link = `https://worldcoin.org/mini-app?app_id=app_e293fcd0565f45ca296aa317212d8741&path=/${username}/draft?message=hi from openmarket!`;
-
-							console.log(link);
-
-							window.location.href = link;
-						}
-					}}
-				>
-					<ChatBubble /> Message Seller
-				</Button>
-				{/* <Input */}
-				{/* 	className="my-4" */}
-				{/* 	label="Reply" */}
-				{/* 	aria-placeholder="hi, is this available?" */}
-				{/* 	endAdornment={ */}
-				{/* 		<Button */}
-				{/* 			onClick={handleChatClick} */}
-				{/* 			variant="secondary" */}
-				{/* 			size="sm" */}
-				{/* 			className="w-full p-0 border-0 gap-1" */}
-				{/* 		> */}
-				{/* 			Send */}
-				{/* 		</Button> */}
-				{/* 	} */}
-				{/* ></Input> */}
-			</Page.Footer>
+			<Page.Footer className="pt-4">{renderFooterContent()}</Page.Footer>
 		</Page>
 	);
 }
