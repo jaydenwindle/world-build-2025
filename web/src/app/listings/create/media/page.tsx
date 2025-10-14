@@ -72,8 +72,13 @@ export default function CreateListing() {
 			console.log("Starting camera with audio:", audioEnabled);
 
 			// Start camera with or without audio based on permission
+			// Request highest resolution available
 			const mediaStream = await navigator.mediaDevices.getUserMedia({
-				video: { facingMode: "environment" },
+				video: {
+					facingMode: "environment",
+					width: { ideal: 4096 },
+					height: { ideal: 2160 },
+				},
 				audio: audioEnabled,
 			});
 
@@ -95,33 +100,26 @@ export default function CreateListing() {
 		}
 	}, [stream]);
 
-	const capturePhoto = useCallback(() => {
+	const capturePhoto = useCallback(async () => {
 		console.log("Capture photo called");
-		if (videoRef.current && canvasRef.current && !isRecording) {
-			const canvas = canvasRef.current;
-			const video = videoRef.current;
+		if (stream && !isRecording) {
+			try {
+				// Get the video track from the stream
+				const videoTrack = stream.getVideoTracks()[0];
+				if (!videoTrack) {
+					console.error("No video track available");
+					return;
+				}
 
-			console.log("Video dimensions:", video.videoWidth, video.videoHeight);
-			console.log("Video ready state:", video.readyState);
+				// Create ImageCapture instance
+				const imageCapture = new ImageCapture(videoTrack);
 
-			// Ensure video has loaded and is playing
-			if (
-				video.videoWidth === 0 ||
-				video.videoHeight === 0 ||
-				video.readyState < 2
-			) {
-				console.log("Video not ready for capture");
-				return;
-			}
-
-			canvas.width = video.videoWidth;
-			canvas.height = video.videoHeight;
-			const ctx = canvas.getContext("2d");
-			if (ctx) {
-				ctx.drawImage(video, 0, 0);
+				// Capture full resolution photo as blob
+				const blob = await imageCapture.takePhoto();
+				console.log("Photo captured, size:", blob.size);
 
 				// Create data URL for immediate display
-				const dataURL = canvas.toDataURL("image/jpeg", 0.9);
+				const dataURL = URL.createObjectURL(blob);
 				const itemId = `photo_${Date.now()}_${Math.random()}`;
 
 				const newItem: MediaItem = {
@@ -134,44 +132,52 @@ export default function CreateListing() {
 				setMediaItems((prev) => [...prev, newItem]);
 
 				// Upload to IPFS in background
-				canvas.toBlob(
-					async (blob) => {
-						if (blob) {
-							setUploadsInProgress((prev) => prev + 1);
-							try {
-								const file = new File([blob], `photo_${Date.now()}.jpg`, {
-									type: "image/jpeg",
-								});
-								const { cid, ipfsUrl } = await uploadToIPFS(file);
+				setUploadsInProgress((prev) => prev + 1);
+				try {
+					const file = new File([blob], `photo_${Date.now()}.jpg`, {
+						type: "image/jpeg",
+					});
+					const { cid, ipfsUrl } = await uploadToIPFS(file);
 
-								// Update the item with IPFS data
-								setMediaItems((prev) =>
-									prev.map((item) =>
-										item.id === itemId
-											? { ...item, url: getIPFSDisplayUrl(cid), ipfsUrl, cid }
-											: item,
-									),
-								);
-							} catch (error) {
-								console.error("Failed to upload photo to IPFS:", error);
-							} finally {
-								setUploadsInProgress((prev) => prev - 1);
-							}
-						}
-					},
-					"image/jpeg",
-					0.9,
-				);
+					// Update the item with IPFS data
+					setMediaItems((prev) =>
+						prev.map((item) =>
+							item.id === itemId
+								? { ...item, url: getIPFSDisplayUrl(cid), ipfsUrl, cid }
+								: item,
+						),
+					);
+
+					// Clean up temp URL
+					URL.revokeObjectURL(dataURL);
+				} catch (error) {
+					console.error("Failed to upload photo to IPFS:", error);
+				} finally {
+					setUploadsInProgress((prev) => prev - 1);
+				}
+			} catch (error) {
+				console.error("Error capturing photo:", error);
 			}
 		}
-	}, [isRecording]);
+	}, [stream, isRecording]);
 
 	const [pressTimer, setPressTimer] = useState<NodeJS.Timeout | null>(null);
 
 	const startVideoRecording = useCallback(() => {
 		console.log("Starting video recording");
 		if (stream && !isRecording) {
-			const mediaRecorder = new MediaRecorder(stream);
+			// Configure MediaRecorder with high quality settings
+			const options: MediaRecorderOptions = {
+				mimeType: 'video/webm;codecs=vp9',
+				videoBitsPerSecond: 8000000, // 8 Mbps for high quality
+			};
+
+			// Fallback to vp8 if vp9 is not supported
+			if (!MediaRecorder.isTypeSupported(options.mimeType!)) {
+				options.mimeType = 'video/webm;codecs=vp8';
+			}
+
+			const mediaRecorder = new MediaRecorder(stream, options);
 			const chunks: BlobPart[] = [];
 
 			mediaRecorder.ondataavailable = (event) => {

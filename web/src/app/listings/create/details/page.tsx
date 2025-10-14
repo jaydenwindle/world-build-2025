@@ -15,7 +15,13 @@ import {
 	Typography,
 } from "@worldcoin/mini-apps-ui-kit-react";
 import { MiniKit, tokenToDecimals, Tokens } from "@worldcoin/minikit-js";
-import { ArrowLeft, MapPin, MediaImagePlus, SparksSolid } from "iconoir-react";
+import {
+	ArrowLeft,
+	MapPin,
+	MediaImagePlus,
+	NavArrowLeft,
+	SparksSolid,
+} from "iconoir-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -296,7 +302,7 @@ export default function CreateListingDetails() {
 					className="fixed top-0 left-0 right-0"
 					startAdornment={
 						<Button onClick={handleBack} size="icon" variant="tertiary">
-							<ArrowLeft />
+							<NavArrowLeft className="font-medium" />
 						</Button>
 					}
 				/>

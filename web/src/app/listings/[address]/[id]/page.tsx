@@ -37,7 +37,7 @@ import {
 import { eq, and } from "@ponder/client";
 import { MiniKit, Tokens, tokenToDecimals } from "@worldcoin/minikit-js";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { walletAuth } from "@/auth/wallet";
 
 interface ListingDetailsProps {
@@ -55,40 +55,41 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 
 	// Get localStorage keys for this specific listing
 	const getStorageKey = (suffix: string) => `stake_${address}_${id}_${suffix}`;
-	
+
 	// Initialize state from localStorage
 	const [hasStaked, setHasStaked] = useState(() => {
-		if (typeof window !== 'undefined') {
-			return localStorage.getItem(getStorageKey('hasStaked')) === 'true';
+		if (typeof window !== "undefined") {
+			return localStorage.getItem(getStorageKey("hasStaked")) === "true";
 		}
 		return false;
 	});
-	
+
 	const [currentStakeAmount, setCurrentStakeAmount] = useState(() => {
-		if (typeof window !== 'undefined') {
-			return localStorage.getItem(getStorageKey('amount')) || "2.5";
+		if (typeof window !== "undefined") {
+			return localStorage.getItem(getStorageKey("amount")) || "2.5";
 		}
 		return "2.5";
 	});
 
 	const { data: session } = useSession();
+	const router = useRouter();
 
 	// Helper functions to update state and localStorage
 	const updateStakeState = (hasStaked: boolean, amount?: string) => {
 		setHasStaked(hasStaked);
-		localStorage.setItem(getStorageKey('hasStaked'), hasStaked.toString());
-		
+		localStorage.setItem(getStorageKey("hasStaked"), hasStaked.toString());
+
 		if (amount !== undefined) {
 			setCurrentStakeAmount(amount);
-			localStorage.setItem(getStorageKey('amount'), amount);
+			localStorage.setItem(getStorageKey("amount"), amount);
 		}
 	};
 
 	const clearStakeState = () => {
 		setHasStaked(false);
 		setCurrentStakeAmount("0");
-		localStorage.removeItem(getStorageKey('hasStaked'));
-		localStorage.removeItem(getStorageKey('amount'));
+		localStorage.removeItem(getStorageKey("hasStaked"));
+		localStorage.removeItem(getStorageKey("amount"));
 	};
 
 	const listingQuery = usePonderQuery({
@@ -121,8 +122,20 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 				),
 	});
 
+	const storeQuery = usePonderQuery({
+		queryFn: (db) =>
+			db
+				.select()
+				.from(schema.store)
+				.where(eq(schema.store.address, address as `0x${string}`))
+				.limit(1),
+	});
+
 	const listing = listingQuery.data?.[0];
 	const media = listingMediaQuery.data || [];
+	const store = storeQuery.data?.[0];
+	const isOwner =
+		store?.owner?.toLowerCase() === session?.user?.id?.toLowerCase();
 
 	const handleChatClick = () => {
 		// Handle chat functionality
@@ -134,7 +147,11 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 		return text.slice(0, limit) + "...";
 	};
 
-	if (listingQuery.isLoading || listingMediaQuery.isLoading) {
+	if (
+		listingQuery.isLoading ||
+		listingMediaQuery.isLoading ||
+		storeQuery.isLoading
+	) {
 		return (
 			<Page>
 				<Page.Header>
@@ -217,6 +234,20 @@ export default function ListingDetails({ params }: ListingDetailsProps) {
 	}
 
 	const renderFooterContent = () => {
+		// Show edit button if user owns the listing
+		if (isOwner) {
+			return (
+				<Button
+					fullWidth
+					onClick={() => {
+						router.push(`/listings/${address}/${id}/edit`);
+					}}
+				>
+					Edit Listing
+				</Button>
+			);
+		}
+
 		if (!session?.user?.id) {
 			return (
 				<Button
